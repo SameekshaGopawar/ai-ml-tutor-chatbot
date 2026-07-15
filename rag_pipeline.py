@@ -1,0 +1,166 @@
+"""
+Week 4: RAG pipeline using FAISS for retrieval and GPT-4-tier generation.
+
+query -> embed -> FAISS similarity search over indexed chunk embeddings
+      -> stuff top matches into a prompt -> GPT-4o-mini (via OpenAI API) generates an answer
+"""
+
+import json
+import os
+import sys
+
+import faiss
+import numpy as np
+from dotenv import load_dotenv
+from openai import OpenAI
+from sentence_transformers import SentenceTransformer
+
+from collect_data import TOPICS, slugify
+
+load_dotenv()  # reads OPENAI_API_KEY (and anything else) out of .env into the environment
+
+CHUNKS_PATH = "data/processed/chunks.jsonl"
+INDEX_PATH = "data/processed/chunks.index"
+EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
+GENERATION_MODEL_NAME = "gpt-4o-mini"
+
+# Maps a chunk's "source" slug (e.g. "overfitting") back to its real
+# Wikipedia title (e.g. "Overfitting"), so citations can show a proper
+# title and a real, clickable, verifiable URL.
+SOURCE_TITLES = {slugify(title): title for title in TOPICS}
+
+
+def wikipedia_url(title: str) -> str:
+    return "https://en.wikipedia.org/wiki/" + title.replace(" ", "_")
+
+TOP_K = 3
+
+SYSTEM_PROMPT = """You are a friendly, patient AI/ML tutor helping a student who is new to machine learning.
+
+Rules:
+- Explain in simple, plain language a beginner can follow -- avoid unnecessary jargon.
+- If you must use a technical term, briefly define it in the same sentence.
+- Keep answers short: 2-4 sentences, unless the question genuinely needs more.
+- Use an everyday analogy if it would help understanding.
+- Only use the provided context to answer. If the context doesn't contain the answer, say "I don't know based on the given context." -- don't make anything up."""
+
+USER_TEMPLATE = """Context:
+{context}
+
+Question: {question}"""
+
+client = OpenAI()  # automatically picks up OPENAI_API_KEY from the environment
+
+
+def load_data():
+    with open(CHUNKS_PATH, encoding="utf-8") as f:
+        chunks = [json.loads(line) for line in f]
+    index = faiss.read_index(INDEX_PATH)
+    return chunks, index
+
+
+def retrieve(query: str, chunks: list, index: faiss.Index, embedder: SentenceTransformer, k: int = TOP_K):
+    # FAISS expects a 2D array of queries (even for just one) and float32 dtype.
+    query_vec = embedder.encode(query, normalize_embeddings=True).astype("float32").reshape(1, -1)
+
+    # search() returns two arrays: similarity scores and the matching indices,
+    # each shaped (num_queries, k). We only sent 1 query, so we take row [0].
+    scores, indices = index.search(query_vec, k)
+
+    return [(chunks[i], float(score)) for i, score in zip(indices[0], scores[0])]
+
+
+def generate_answer(query: str, retrieved: list) -> str:
+    context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
+    user_message = USER_TEMPLATE.format(context=context, question=query)
+
+    # The "system" message sets persona/behavior; "user" carries the actual
+    # task (context + question). Same facts, but the system prompt shapes
+    # *how* the answer is written -- simpler, shorter, more student-friendly.
+    response = client.chat.completions.create(
+        model=GENERATION_MODEL_NAME,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_message},
+        ],
+        temperature=0.2,
+    )
+    return response.choices[0].message.content
+
+
+def make_snippet(text: str, max_length: int = 150) -> str:
+    """Shortens a chunk's text to a short preview, cutting at the last whole
+    word within max_length rather than slicing mid-word."""
+    if len(text) <= max_length:
+        return text
+    return text[:max_length].rsplit(" ", 1)[0] + "..."
+
+
+def get_citations(retrieved: list) -> list:
+    """Turns retrieved chunks into a deduplicated list of (title, url, snippet)
+    citations, ordered by each source's best (highest) similarity score, best first.
+    The snippet comes from whichever chunk scored highest for that source."""
+    best_per_source = {}
+    for chunk, score in retrieved:
+        source = chunk["source"]
+        if source not in best_per_source or score > best_per_source[source][0]:
+            best_per_source[source] = (score, chunk["text"])
+
+    ordered_sources = sorted(best_per_source, key=lambda s: best_per_source[s][0], reverse=True)
+
+    citations = []
+    for source in ordered_sources:
+        _score, text = best_per_source[source]
+        title = SOURCE_TITLES.get(source, source)
+        citations.append((title, wikipedia_url(title), make_snippet(text)))
+    return citations
+
+
+def answer_question_data(query: str, chunks, index, embedder):
+    """Runs the full retrieve -> generate -> cite pipeline and returns the
+    result as data (answer, citations), with no printing -- used by both the
+    CLI (which prints it) and the Streamlit app (which renders it)."""
+    retrieved = retrieve(query, chunks, index, embedder)
+    answer = generate_answer(query, retrieved)
+    citations = get_citations(retrieved)
+    return answer, citations
+
+
+def answer_question(query: str, chunks, index, embedder):
+    answer, citations = answer_question_data(query, chunks, index, embedder)
+
+    print(f"\nQ: {query}")
+    print(f"A: {answer}")
+    print("\nSources:")
+    for i, (title, url, snippet) in enumerate(citations, start=1):
+        print(f"  [{i}] {title} -- {url}")
+        print(f'      "{snippet}"')
+
+
+def main():
+    if not os.getenv("OPENAI_API_KEY"):
+        raise RuntimeError("OPENAI_API_KEY not found -- check your .env file.")
+
+    print("Loading data and embedding model...")
+    chunks, index = load_data()
+    embedder = SentenceTransformer(EMBEDDING_MODEL_NAME)
+
+    # If a question is passed as a command-line argument, answer just that one.
+    # Otherwise, drop into an interactive loop so you can type your own questions.
+    if len(sys.argv) > 1:
+        question = " ".join(sys.argv[1:])
+        answer_question(question, chunks, index, embedder)
+        return
+
+    print("\nAsk me anything about AI/ML (type 'quit' to exit):")
+    while True:
+        question = input("\nYour question: ").strip()
+        if question.lower() in ("quit", "exit"):
+            break
+        if not question:
+            continue
+        answer_question(question, chunks, index, embedder)
+
+
+if __name__ == "__main__":
+    main()
