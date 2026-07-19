@@ -21,13 +21,15 @@ from rag_pipeline import (
 
 USER_AVATAR = "🧑‍💻"
 ASSISTANT_AVATAR = "🎓"
+# (prompt text, accent color) -- each card gets a subtle color tied to its
+# purpose (quiz, learn, code, test, compare, roadmap) rather than one flat color.
 EXAMPLE_QUESTIONS = [
-    "🧠 Quiz me on RAG",
-    "🎯 Test my Deep Learning knowledge",
-    "📖 Teach me Transformers from scratch",
-    "💻 Explain Backpropagation with code",
-    "🤔 Compare CNN vs RNN",
-    "📚 Recommend what I should learn next",
+    ("🧠 Quiz me on RAG", "#8B5CF6"),
+    ("🎯 Test my Deep Learning knowledge", "#F59E0B"),
+    ("📖 Teach me Transformers from scratch", "#3B82F6"),
+    ("💻 Explain Backpropagation with code", "#10B981"),
+    ("🤔 Compare CNN vs RNN", "#06B6D4"),
+    ("📚 Recommend what I should learn next", "#EC4899"),
 ]
 UNSUPPORTED_TOPIC_SUGGESTIONS = ["Transformers", "CNN", "BERT", "RAG", "Autoencoders"]
 
@@ -79,15 +81,25 @@ st.markdown(
     }
 
     /* Buttons (example prompt cards, Clear conversation) -- soft secondary-purple
-       accent at rest, transitioning to the primary blue accent on hover. */
+       accent at rest (overridden per-card below), with a gentle lift/shadow on hover. */
     [data-testid="stButton"] button {
         border-left: 3px solid #8B5CF6;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
+        transition: border-color 0.15s ease, color 0.15s ease,
+                    transform 0.15s ease, box-shadow 0.15s ease;
     }
     [data-testid="stButton"] button:hover {
-        border-color: #3B82F6;
-        color: #3B82F6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        filter: brightness(1.15);
     }
+
+    /* Per-card accent colors, keyed to each example prompt's purpose. */
+    .st-key-card_0 [data-testid="stButton"] button { border-left-color: #8B5CF6; }
+    .st-key-card_1 [data-testid="stButton"] button { border-left-color: #F59E0B; }
+    .st-key-card_2 [data-testid="stButton"] button { border-left-color: #3B82F6; }
+    .st-key-card_3 [data-testid="stButton"] button { border-left-color: #10B981; }
+    .st-key-card_4 [data-testid="stButton"] button { border-left-color: #06B6D4; }
+    .st-key-card_5 [data-testid="stButton"] button { border-left-color: #EC4899; }
 
     /* Search bar focus state uses the primary accent. */
     [data-testid="stTextInput"] input:focus {
@@ -152,7 +164,7 @@ with st.sidebar:
     st.markdown("[GitHub repo](https://github.com/SameekshaGopawar/ai-ml-tutor-chatbot)")
 
 st.title("🎓 AI/ML Engineering Tutor")
-st.caption("Ask me about machine learning, deep learning, NLP, RAG, and related AI/ML topics.")
+st.caption("Learn AI concepts, test your knowledge, and get explanations with code examples.")
 
 # Re-display every past message so the conversation stays visible after each rerun.
 for message in st.session_state.messages:
@@ -173,14 +185,18 @@ if not question and "pending_question" in st.session_state:
 if not st.session_state.messages and not question:
     st.markdown("**Try asking:**")
     for row_start in range(0, len(EXAMPLE_QUESTIONS), 3):
-        row = EXAMPLE_QUESTIONS[row_start:row_start + 3]
+        row = list(enumerate(EXAMPLE_QUESTIONS[row_start:row_start + 3], start=row_start))
         cols = st.columns(3)
-        for col, example in zip(cols, row):
-            # Strip the leading emoji when sending the actual question to the model.
-            clean_question = example.split(" ", 1)[1]
-            if col.button(example, use_container_width=True):
-                st.session_state.pending_question = clean_question
-                st.rerun()
+        for col, (i, (example, _color)) in zip(cols, row):
+            with col:
+                # Each card's own container gets a stable "st-key-card_N" class,
+                # which the CSS above uses to give it its own accent color.
+                with st.container(key=f"card_{i}"):
+                    # Strip the leading emoji when sending the actual question to the model.
+                    clean_question = example.split(" ", 1)[1]
+                    if st.button(example, use_container_width=True):
+                        st.session_state.pending_question = clean_question
+                        st.rerun()
 
 MAX_HISTORY_MESSAGES = 6  # last 3 user/assistant exchanges -- keeps prompts from growing unbounded
 
