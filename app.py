@@ -67,14 +67,33 @@ st.set_page_config(page_title="AI/ML Tutor", page_icon="🎓")
 
 # Our custom colors in .streamlit/config.toml replace Streamlit's built-in
 # light/dark switcher, so light/dark is handled manually here instead via a
-# session_state flag + conditional CSS overrides.
+# session_state flag + CSS custom properties (theme tokens).
 if "dark_mode" not in st.session_state:
     st.session_state.dark_mode = True
 
+# Dark tokens are measured directly from Streamlit's current native rendering,
+# so toggling dark mode causes zero visual change from before. Light tokens
+# are a separate, intentionally-designed palette -- not an inverted dark theme.
 if st.session_state.dark_mode:
-    bg_color, sidebar_bg, text_color = "#0E1117", "#1E2130", "#FAFAFA"
+    tokens = {
+        "bg": "#0E1117", "sidebar-bg": "#1E2130", "card-bg": "#232738",
+        "input-bg": "transparent", "text-primary": "#FAFAFA", "text-secondary": "#FAFAFA",
+        "border": "rgba(250, 250, 250, 0.2)",
+    }
+    border_override = ""  # dark keeps its existing native border styling, untouched
 else:
-    bg_color, sidebar_bg, text_color = "#FFFFFF", "#F0F2F6", "#0E1117"
+    tokens = {
+        "bg": "#FFFFFF", "sidebar-bg": "#F5F5F7", "card-bg": "#FFFFFF",
+        "input-bg": "#FFFFFF", "text-primary": "#0E1117", "text-secondary": "#6B7280",
+        "border": "#E5E7EB",
+    }
+    border_override = """
+    [data-testid="stButton"] button, [data-testid="stTextInput"] input, [data-testid="stExpander"] {
+        border: 1px solid var(--border) !important;
+    }
+    """
+
+theme_vars = "\n".join(f"--{name}: {value};" for name, value in tokens.items())
 
 # Custom font + heading color, layered on top of the base theme set in
 # .streamlit/config.toml (Streamlit's theme system only supports 3 built-in
@@ -84,30 +103,46 @@ st.markdown(
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
+    :root {{
+        {theme_vars}
+    }}
+
     html, body, [class*="css"] {{
         font-family: 'Poppins', sans-serif;
     }}
     h1, h2, h3 {{
-        color: #60A5FA !important; /* lighter tint of the primary blue accent, for contrast on dark bg */
+        color: #60A5FA !important; /* lighter tint of the primary blue accent, works on both themes */
     }}
 
     [data-testid="stAppViewContainer"], [data-testid="stApp"], [data-testid="stHeader"] {{
-        background-color: {bg_color} !important;
-        color: {text_color} !important;
+        background-color: var(--bg) !important;
+        color: var(--text-primary) !important;
     }}
     [data-testid="stSidebar"] {{
-        background-color: {sidebar_bg} !important;
+        background-color: var(--sidebar-bg) !important;
     }}
     [data-testid="stMarkdownContainer"], [data-testid="stChatMessageContent"] {{
-        color: {text_color} !important;
+        color: var(--text-primary) !important;
+    }}
+    [data-testid="stCaptionContainer"] {{
+        color: var(--text-secondary) !important;
     }}
 
-    /* Buttons (example prompt cards, Clear conversation) -- soft secondary-purple
-       accent at rest (overridden per-card below), with a gentle lift/shadow on hover. */
+    /* Buttons (example prompt cards, Clear conversation) -- card background from
+       theme tokens; the purple/orange/blue/green/cyan/pink accent border stays
+       fixed across both themes (overridden per-card below), with a gentle
+       lift/shadow on hover. */
     [data-testid="stButton"] button {{
+        background-color: var(--card-bg) !important;
+        color: var(--text-primary) !important;
         border-left: 3px solid #8B5CF6;
         transition: border-color 0.15s ease, color 0.15s ease,
                     transform 0.15s ease, box-shadow 0.15s ease;
+    }}
+    /* Button label text -- Streamlit wraps it in its own markdown <p>, which
+       needs a more specific selector than the generic rule above to win. */
+    [data-testid="stButton"] button [data-testid="stMarkdownContainer"] p {{
+        color: var(--text-primary) !important;
     }}
     [data-testid="stButton"] button:hover {{
         transform: translateY(-2px);
@@ -115,7 +150,8 @@ st.markdown(
         filter: brightness(1.15);
     }}
 
-    /* Per-card accent colors, keyed to each example prompt's purpose. */
+    /* Per-card accent colors, keyed to each example prompt's purpose (fixed
+       across themes, per design -- these are not theme tokens). */
     .st-key-card_0 [data-testid="stButton"] button {{ border-left-color: #8B5CF6; }}
     .st-key-card_1 [data-testid="stButton"] button {{ border-left-color: #F59E0B; }}
     .st-key-card_2 [data-testid="stButton"] button {{ border-left-color: #3B82F6; }}
@@ -123,16 +159,25 @@ st.markdown(
     .st-key-card_4 [data-testid="stButton"] button {{ border-left-color: #06B6D4; }}
     .st-key-card_5 [data-testid="stButton"] button {{ border-left-color: #EC4899; }}
 
-    /* Search bar focus state uses the primary accent. */
+    /* Search bar / topic panel input field. */
+    [data-testid="stTextInput"] input {{
+        background-color: var(--input-bg) !important;
+        color: var(--text-primary) !important;
+    }}
     [data-testid="stTextInput"] input:focus {{
         border-color: #3B82F6 !important;
         box-shadow: 0 0 0 1px #3B82F6 !important;
     }}
 
-    /* Expander (Topics Covered panel) header accent on hover. */
+    /* Topics Covered panel. */
+    [data-testid="stExpander"] {{
+        background-color: var(--card-bg) !important;
+    }}
     [data-testid="stExpander"] summary:hover {{
         color: #3B82F6;
     }}
+
+    {border_override}
     </style>
     """,
     unsafe_allow_html=True,
