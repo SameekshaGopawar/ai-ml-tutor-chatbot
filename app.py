@@ -65,52 +65,74 @@ TOPIC_CATEGORIES = {
 
 st.set_page_config(page_title="AI/ML Tutor", page_icon="🎓")
 
+# Our custom colors in .streamlit/config.toml replace Streamlit's built-in
+# light/dark switcher, so light/dark is handled manually here instead via a
+# session_state flag + conditional CSS overrides.
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = True
+
+if st.session_state.dark_mode:
+    bg_color, sidebar_bg, text_color = "#0E1117", "#1E2130", "#FAFAFA"
+else:
+    bg_color, sidebar_bg, text_color = "#FFFFFF", "#F0F2F6", "#0E1117"
+
 # Custom font + heading color, layered on top of the base theme set in
 # .streamlit/config.toml (Streamlit's theme system only supports 3 built-in
 # font choices, so a custom font like this needs a CSS override).
 st.markdown(
-    """
+    f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-    html, body, [class*="css"] {
+    html, body, [class*="css"] {{
         font-family: 'Poppins', sans-serif;
-    }
-    h1, h2, h3 {
+    }}
+    h1, h2, h3 {{
         color: #60A5FA !important; /* lighter tint of the primary blue accent, for contrast on dark bg */
-    }
+    }}
+
+    [data-testid="stAppViewContainer"], [data-testid="stApp"], [data-testid="stHeader"] {{
+        background-color: {bg_color} !important;
+        color: {text_color} !important;
+    }}
+    [data-testid="stSidebar"] {{
+        background-color: {sidebar_bg} !important;
+    }}
+    [data-testid="stMarkdownContainer"], [data-testid="stChatMessageContent"] {{
+        color: {text_color} !important;
+    }}
 
     /* Buttons (example prompt cards, Clear conversation) -- soft secondary-purple
        accent at rest (overridden per-card below), with a gentle lift/shadow on hover. */
-    [data-testid="stButton"] button {
+    [data-testid="stButton"] button {{
         border-left: 3px solid #8B5CF6;
         transition: border-color 0.15s ease, color 0.15s ease,
                     transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    [data-testid="stButton"] button:hover {
+    }}
+    [data-testid="stButton"] button:hover {{
         transform: translateY(-2px);
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
         filter: brightness(1.15);
-    }
+    }}
 
     /* Per-card accent colors, keyed to each example prompt's purpose. */
-    .st-key-card_0 [data-testid="stButton"] button { border-left-color: #8B5CF6; }
-    .st-key-card_1 [data-testid="stButton"] button { border-left-color: #F59E0B; }
-    .st-key-card_2 [data-testid="stButton"] button { border-left-color: #3B82F6; }
-    .st-key-card_3 [data-testid="stButton"] button { border-left-color: #10B981; }
-    .st-key-card_4 [data-testid="stButton"] button { border-left-color: #06B6D4; }
-    .st-key-card_5 [data-testid="stButton"] button { border-left-color: #EC4899; }
+    .st-key-card_0 [data-testid="stButton"] button {{ border-left-color: #8B5CF6; }}
+    .st-key-card_1 [data-testid="stButton"] button {{ border-left-color: #F59E0B; }}
+    .st-key-card_2 [data-testid="stButton"] button {{ border-left-color: #3B82F6; }}
+    .st-key-card_3 [data-testid="stButton"] button {{ border-left-color: #10B981; }}
+    .st-key-card_4 [data-testid="stButton"] button {{ border-left-color: #06B6D4; }}
+    .st-key-card_5 [data-testid="stButton"] button {{ border-left-color: #EC4899; }}
 
     /* Search bar focus state uses the primary accent. */
-    [data-testid="stTextInput"] input:focus {
+    [data-testid="stTextInput"] input:focus {{
         border-color: #3B82F6 !important;
         box-shadow: 0 0 0 1px #3B82F6 !important;
-    }
+    }}
 
     /* Expander (Topics Covered panel) header accent on hover. */
-    [data-testid="stExpander"] summary:hover {
+    [data-testid="stExpander"] summary:hover {{
         color: #3B82F6;
-    }
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -134,6 +156,7 @@ if "messages" not in st.session_state:
 
 with st.sidebar:
     st.header("🎓 AI/ML Tutor")
+    st.toggle("🌙 Dark mode", key="dark_mode")
     st.caption("AI/ML tutor powered by Retrieval-Augmented Generation (RAG) using a curated knowledge base.")
 
     total_topics = sum(len(topics) for topics in TOPIC_CATEGORIES.values())
