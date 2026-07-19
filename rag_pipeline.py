@@ -88,6 +88,28 @@ def generate_answer(query: str, retrieved: list) -> str:
     return response.choices[0].message.content
 
 
+def generate_answer_stream(query: str, retrieved: list):
+    """Same as generate_answer, but yields text fragments as they arrive
+    instead of waiting for the full response -- used by the Streamlit app
+    to show the answer 'typing' in real time via st.write_stream()."""
+    context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
+    user_message = USER_TEMPLATE.format(context=context, question=query)
+
+    stream = client.chat.completions.create(
+        model=GENERATION_MODEL_NAME,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_message},
+        ],
+        temperature=0.2,
+        stream=True,
+    )
+    for chunk in stream:
+        delta = chunk.choices[0].delta.content
+        if delta:
+            yield delta
+
+
 def make_snippet(text: str, max_length: int = 150) -> str:
     """Shortens a chunk's text to a short preview, cutting at the last whole
     word within max_length rather than slicing mid-word."""
