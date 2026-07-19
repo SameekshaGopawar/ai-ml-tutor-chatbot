@@ -21,11 +21,14 @@ from rag_pipeline import (
 USER_AVATAR = "🧑‍💻"
 ASSISTANT_AVATAR = "🎓"
 EXAMPLE_QUESTIONS = [
-    "What is RAG?",
-    "Explain backpropagation",
-    "What is overfitting?",
-    "What is LangChain?",
+    "🧠 Quiz me on RAG",
+    "🎯 Test my Deep Learning knowledge",
+    "📖 Teach me Transformers from scratch",
+    "💻 Explain Backpropagation with code",
+    "🤔 Compare CNN vs RNN",
+    "📚 Recommend what I should learn next",
 ]
+UNSUPPORTED_TOPIC_SUGGESTIONS = ["Transformers", "CNN", "BERT", "RAG", "Autoencoders"]
 
 # Topics grouped by subject area for a more organized sidebar, rather than
 # one long alphabetical list. Every title here must match a real entry in
@@ -96,14 +99,26 @@ if "messages" not in st.session_state:
 
 with st.sidebar:
     st.header("🎓 AI/ML Tutor")
-    st.caption("A RAG-powered chatbot built on Wikipedia AI/ML sources.")
+    st.caption("AI/ML tutor powered by Retrieval-Augmented Generation (RAG) using a curated knowledge base.")
 
     total_topics = sum(len(topics) for topics in TOPIC_CATEGORIES.values())
-    with st.expander(f"📚 Topics covered ({total_topics})"):
+    st.badge(f"Built on a curated AI/ML knowledge base ({total_topics} topics)", icon="📚", color="violet")
+
+    with st.expander(f"📚 Topics Covered ({total_topics})"):
+        search = st.text_input("Search topics", placeholder="🔍 Search topics...", label_visibility="collapsed")
+        query = search.strip().lower()
+
+        found_any = False
         for category, topics in TOPIC_CATEGORIES.items():
-            st.markdown(f"**{category}**")
-            for topic in topics:
-                st.caption(topic)
+            matched = [t for t in topics if query in t.lower()] if query else topics
+            if matched:
+                found_any = True
+                st.markdown(f"**{category}**")
+                for topic in matched:
+                    st.caption(topic)
+
+        if query and not found_any:
+            st.caption("No matching topic found.")
 
     if st.button("🗑️ Clear conversation", use_container_width=True):
         st.session_state.messages = []
@@ -134,11 +149,15 @@ if not question and "pending_question" in st.session_state:
 # and only when a question isn't already being submitted this run.
 if not st.session_state.messages and not question:
     st.markdown("**Try asking:**")
-    cols = st.columns(len(EXAMPLE_QUESTIONS))
-    for col, example in zip(cols, EXAMPLE_QUESTIONS):
-        if col.button(example, use_container_width=True):
-            st.session_state.pending_question = example
-            st.rerun()
+    for row_start in range(0, len(EXAMPLE_QUESTIONS), 3):
+        row = EXAMPLE_QUESTIONS[row_start:row_start + 3]
+        cols = st.columns(3)
+        for col, example in zip(cols, row):
+            # Strip the leading emoji when sending the actual question to the model.
+            clean_question = example.split(" ", 1)[1]
+            if col.button(example, use_container_width=True):
+                st.session_state.pending_question = clean_question
+                st.rerun()
 
 MAX_HISTORY_MESSAGES = 6  # last 3 user/assistant exchanges -- keeps prompts from growing unbounded
 
@@ -154,16 +173,32 @@ if question:
 
     with st.chat_message("assistant", avatar=ASSISTANT_AVATAR):
         retrieved = retrieve(question, chunks, index, embedder)
-        # st.write_stream consumes the generator, renders text as it arrives,
-        # and returns the full concatenated string once streaming finishes.
-        answer = st.write_stream(generate_answer_stream(question, retrieved, history=history))
+        # A placeholder lets us overwrite the streamed text afterward if it
+        # turns out to be an unanswered/unsupported-topic response.
+        placeholder = st.empty()
+        with placeholder:
+            answer = st.write_stream(generate_answer_stream(question, retrieved, history=history))
 
-        citations = get_citations(retrieved)
-        # Don't show sources for an answer that admits it isn't grounded in any of them.
-        if citations and NO_ANSWER_PHRASE not in answer.lower():
-            with st.expander("📖 Sources"):
-                for i, (title, url, snippet) in enumerate(citations, start=1):
-                    st.markdown(f"**[{i}] [{title}]({url})**")
-                    st.caption(f'"{snippet}"')
+        if NO_ANSWER_PHRASE in answer.lower():
+            suggestions = "\n".join(f"- {t}" for t in UNSUPPORTED_TOPIC_SUGGESTIONS)
+            answer = (
+                "This topic isn't currently available in my knowledge base.\n\n"
+                f"Here are some topics I can help with:\n{suggestions}\n\n"
+                "Browse the **📚 Topics Covered** panel in the sidebar for the full list."
+            )
+            placeholder.markdown(answer)
+        else:
+            citations = get_citations(retrieved)
+            if citations:
+                with st.expander("📖 Sources"):
+                    for i, (title, url, snippet) in enumerate(citations, start=1):
+                        st.markdown(f"**[{i}] [{title}]({url})**")
+                        st.caption(f'"{snippet}"')
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
+    # Auto-scroll to the latest response so users don't have to scroll manually.
+    st.components.v1.html(
+        "<script>window.parent.scrollTo(0, window.parent.document.body.scrollHeight);</script>",
+        height=0,
+    )
