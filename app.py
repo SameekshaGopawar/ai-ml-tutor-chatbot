@@ -95,8 +95,8 @@ if st.session_state.dark_mode:
     border_override = ""  # dark keeps its existing native border styling, untouched
 else:
     tokens = {
-        "bg": "#FFFFFF", "sidebar-bg": "#EEF0F3", "card-bg": "#FFFFFF",
-        "input-bg": "#FFFFFF", "text-primary": "#0E1117", "text-secondary": "#4B5563",
+        "bg": "#FFFFFF", "sidebar-bg": "#E8EAEE", "card-bg": "#FFFFFF",
+        "input-bg": "#FFFFFF", "text-primary": "#0E1117", "text-secondary": "#374151",
         "border": "#E5E7EB",
     }
     border_override = """
@@ -186,6 +186,20 @@ st.markdown(
         transform: translateY(-1px);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         filter: none;
+    }}
+
+    /* Recommended Background pills -- plain themed spans rather than st.badge,
+       since Streamlit's built-in badge colors don't pick up our custom theme
+       tokens and render with poor contrast in light mode. */
+    .prereq-pill {{
+        display: inline-block;
+        padding: 0.15rem 0.75rem;
+        margin: 0.15rem 0.4rem 0.15rem 0;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background-color: var(--card-bg);
+        color: var(--text-primary);
+        font-size: 0.85rem;
     }}
 
     /* Search bar / topic panel input field. */
@@ -337,10 +351,8 @@ if question:
             prerequisites = get_prerequisites(primary_topic)
             if prerequisites:
                 st.markdown("**Recommended Background**")
-                badge_cols = st.columns(len(prerequisites))
-                for col, prereq in zip(badge_cols, prerequisites):
-                    with col:
-                        st.badge(prereq, icon="📘", color="gray")
+                pills_html = "".join(f'<span class="prereq-pill">📘 {p}</span>' for p in prerequisites)
+                st.markdown(pills_html, unsafe_allow_html=True)
 
         # A placeholder lets us overwrite the streamed text afterward if it
         # turns out to be an unanswered/unsupported-topic response.
