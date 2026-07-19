@@ -9,9 +9,9 @@ duplicating it -- this file is purely the UI layer on top of that pipeline.
 import streamlit as st
 from sentence_transformers import SentenceTransformer
 
-from collect_data import TOPICS
 from rag_pipeline import (
     EMBEDDING_MODEL_NAME,
+    NO_ANSWER_PHRASE,
     generate_answer_stream,
     get_citations,
     load_data,
@@ -26,6 +26,36 @@ EXAMPLE_QUESTIONS = [
     "What is overfitting?",
     "What is LangChain?",
 ]
+
+# Topics grouped by subject area for a more organized sidebar, rather than
+# one long alphabetical list. Every title here must match a real entry in
+# collect_data.py's TOPICS list.
+TOPIC_CATEGORIES = {
+    "Core Machine Learning": [
+        "Machine learning", "Supervised learning", "Unsupervised learning",
+        "Semi-supervised learning", "Overfitting", "Regularization (mathematics)",
+        "Bias-variance tradeoff", "Feature engineering", "Hyperparameter (machine learning)",
+        "Ensemble learning", "Transfer learning", "Data augmentation",
+    ],
+    "Deep Learning & Neural Networks": [
+        "Deep learning", "Artificial neural network", "Backpropagation",
+        "Gradient descent", "Convolutional neural network", "Recurrent neural network",
+        "Long short-term memory", "Batch normalization", "Autoencoder",
+        "Generative adversarial network",
+    ],
+    "NLP, LLMs & Generative AI": [
+        "Natural language processing", "Large language model",
+        "Generative pre-trained transformer", "Word embedding",
+        "Attention (machine learning)", "Transformer (deep learning architecture)",
+        "Fine-tuning (deep learning)",
+    ],
+    "RAG & AI Engineering Tools": [
+        "Retrieval-augmented generation", "Prompt engineering", "Vector database", "LangChain",
+    ],
+    "Reinforcement Learning & Ethics": [
+        "Reinforcement learning", "Explainable artificial intelligence",
+    ],
+}
 
 st.set_page_config(page_title="AI/ML Tutor", page_icon="🎓")
 
@@ -68,9 +98,12 @@ with st.sidebar:
     st.header("🎓 AI/ML Tutor")
     st.caption("A RAG-powered chatbot built on Wikipedia AI/ML sources.")
 
-    with st.expander(f"📚 Topics covered ({len(TOPICS)})"):
-        for topic in sorted(TOPICS):
-            st.caption(topic)
+    total_topics = sum(len(topics) for topics in TOPIC_CATEGORIES.values())
+    with st.expander(f"📚 Topics covered ({total_topics})"):
+        for category, topics in TOPIC_CATEGORIES.items():
+            st.markdown(f"**{category}**")
+            for topic in topics:
+                st.caption(topic)
 
     if st.button("🗑️ Clear conversation", use_container_width=True):
         st.session_state.messages = []
@@ -107,7 +140,14 @@ if not st.session_state.messages and not question:
             st.session_state.pending_question = example
             st.rerun()
 
+MAX_HISTORY_MESSAGES = 6  # last 3 user/assistant exchanges -- keeps prompts from growing unbounded
+
 if question:
+    # Capture prior turns *before* appending the current question, so the
+    # model gets real conversation memory (e.g. "was I correct?" can now
+    # refer back to what it just asked/you just answered).
+    history = st.session_state.messages[-MAX_HISTORY_MESSAGES:]
+
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user", avatar=USER_AVATAR):
         st.markdown(question)
@@ -116,10 +156,11 @@ if question:
         retrieved = retrieve(question, chunks, index, embedder)
         # st.write_stream consumes the generator, renders text as it arrives,
         # and returns the full concatenated string once streaming finishes.
-        answer = st.write_stream(generate_answer_stream(question, retrieved))
+        answer = st.write_stream(generate_answer_stream(question, retrieved, history=history))
 
         citations = get_citations(retrieved)
-        if citations:
+        # Don't show sources for an answer that admits it isn't grounded in any of them.
+        if citations and NO_ANSWER_PHRASE not in answer.lower():
             with st.expander("📖 Sources"):
                 for i, (title, url, snippet) in enumerate(citations, start=1):
                     st.markdown(f"**[{i}] [{title}]({url})**")

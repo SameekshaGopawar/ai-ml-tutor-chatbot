@@ -42,7 +42,15 @@ Rules:
 - If you must use a technical term, briefly define it in the same sentence.
 - Keep answers short: 2-4 sentences, unless the question genuinely needs more.
 - Use an everyday analogy if it would help understanding.
-- Only use the provided context to answer. If the context doesn't contain the answer, say "I don't know based on the given context." -- don't make anything up."""
+- You can see earlier turns of this conversation -- use them naturally for follow-ups
+  (e.g. "was I correct?", "can you clarify that?", "quiz me again").
+- For factual questions about AI/ML concepts, only use the provided context to answer.
+  If the context doesn't contain the answer, say "I don't know based on the given context."
+  -- don't make anything up."""
+
+# Phrase we check for to decide whether to hide the "Sources" section in the UI --
+# no point citing sources for an answer that admits it isn't grounded in any of them.
+NO_ANSWER_PHRASE = "i don't know based on the given context"
 
 USER_TEMPLATE = """Context:
 {context}
@@ -70,37 +78,40 @@ def retrieve(query: str, chunks: list, index: faiss.Index, embedder: SentenceTra
     return [(chunks[i], float(score)) for i, score in zip(indices[0], scores[0])]
 
 
-def generate_answer(query: str, retrieved: list) -> str:
+def build_messages(query: str, retrieved: list, history: list | None = None) -> list:
+    """Builds the full message list sent to the model: system prompt, then
+    the plain prior conversation turns (no retrieved context re-sent for
+    those -- just what was actually said, to keep prompts small), then the
+    current turn's retrieved context + question."""
     context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
     user_message = USER_TEMPLATE.format(context=context, question=query)
 
-    # The "system" message sets persona/behavior; "user" carries the actual
-    # task (context + question). Same facts, but the system prompt shapes
-    # *how* the answer is written -- simpler, shorter, more student-friendly.
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if history:
+        messages.extend(history)
+    messages.append({"role": "user", "content": user_message})
+    return messages
+
+
+def generate_answer(query: str, retrieved: list, history: list | None = None) -> str:
+    # The "system" message sets persona/behavior; prior turns (if any) give
+    # the model memory of the conversation so far; the final "user" message
+    # carries the current task (context + question).
     response = client.chat.completions.create(
         model=GENERATION_MODEL_NAME,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_message},
-        ],
+        messages=build_messages(query, retrieved, history),
         temperature=0.2,
     )
     return response.choices[0].message.content
 
 
-def generate_answer_stream(query: str, retrieved: list):
+def generate_answer_stream(query: str, retrieved: list, history: list | None = None):
     """Same as generate_answer, but yields text fragments as they arrive
     instead of waiting for the full response -- used by the Streamlit app
     to show the answer 'typing' in real time via st.write_stream()."""
-    context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
-    user_message = USER_TEMPLATE.format(context=context, question=query)
-
     stream = client.chat.completions.create(
         model=GENERATION_MODEL_NAME,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_message},
-        ],
+        messages=build_messages(query, retrieved, history),
         temperature=0.2,
         stream=True,
     )
