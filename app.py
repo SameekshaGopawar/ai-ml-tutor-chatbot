@@ -92,16 +92,39 @@ if st.session_state.dark_mode:
         "input-bg": "transparent", "text-primary": "#FAFAFA", "text-secondary": "#FAFAFA",
         "border": "rgba(250, 250, 250, 0.2)",
     }
-    border_override = ""  # dark keeps its existing native border styling, untouched
+    light_only_css = ""  # dark keeps its existing native styling, untouched
 else:
     tokens = {
-        "bg": "#FFFFFF", "sidebar-bg": "#E8EAEE", "card-bg": "#FFFFFF",
+        "bg": "#FFFFFF", "sidebar-bg": "#F8FAFC", "card-bg": "#FFFFFF",
         "input-bg": "#FFFFFF", "text-primary": "#0E1117", "text-secondary": "#374151",
         "border": "#E5E7EB",
     }
-    border_override = """
+    # Light-mode-only design pass: a distinct accent for the title vs. in-answer
+    # section labels, an indigo tint for secondary/branding text, and a subtle
+    # accent border on the user's own chat bubble. Dark mode is left untouched.
+    light_only_css = """
     [data-testid="stButton"] button, [data-testid="stTextInput"] input, [data-testid="stExpander"] {
         border: 1px solid var(--border) !important;
+    }
+    h1 {
+        color: #2563EB !important;
+    }
+    [data-testid="stChatMessageContent"] strong {
+        color: #111827 !important;
+    }
+    [data-testid="stChatMessageContent"][aria-label="Chat message from user"] {
+        background-color: #FFFFFF !important;
+        border-left: 3px solid #3B82F6 !important;
+        border-radius: 0.5rem;
+        padding: 0.6rem 1rem !important;
+    }
+    .st-key-subtitle [data-testid="stCaptionContainer"],
+    .st-key-sidebar_tagline [data-testid="stCaptionContainer"],
+    .st-key-built_by [data-testid="stCaptionContainer"] {
+        color: #6366F1 !important;
+    }
+    .st-key-github_link a {
+        color: #6366F1 !important;
     }
     """
 
@@ -220,7 +243,7 @@ st.markdown(
         color: #3B82F6;
     }}
 
-    {border_override}
+    {light_only_css}
     </style>
     """,
     unsafe_allow_html=True,
@@ -261,7 +284,8 @@ if "last_chip_data" not in st.session_state:
 with st.sidebar:
     st.header("🎓 AI/ML Tutor")
     st.toggle("🌙 Dark mode", key="dark_mode")
-    st.caption("AI/ML tutor powered by Retrieval-Augmented Generation (RAG) using a curated knowledge base.")
+    with st.container(key="sidebar_tagline"):
+        st.caption("AI/ML tutor powered by Retrieval-Augmented Generation (RAG) using a curated knowledge base.")
 
     total_topics = sum(len(topics) for topics in TOPIC_CATEGORIES.values())
     st.badge(f"Built on a curated AI/ML knowledge base ({total_topics} topics)", icon="📚", color="blue")
@@ -288,11 +312,14 @@ with st.sidebar:
         st.rerun()
 
     st.divider()
-    st.caption("Built by Sameeksha Gopawar")
-    st.markdown("[GitHub repo](https://github.com/SameekshaGopawar/ai-ml-tutor-chatbot)")
+    with st.container(key="built_by"):
+        st.caption("Built by Sameeksha Gopawar")
+    with st.container(key="github_link"):
+        st.markdown("[GitHub repo](https://github.com/SameekshaGopawar/ai-ml-tutor-chatbot)")
 
 st.title("🎓 AI/ML Engineering Tutor")
-st.caption("Learn AI concepts, test your knowledge, and get explanations with code examples.")
+with st.container(key="subtitle"):
+    st.caption("Learn AI concepts, test your knowledge, and get explanations with code examples.")
 
 # Re-display every past message so the conversation stays visible after each rerun.
 for message in st.session_state.messages:
