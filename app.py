@@ -14,6 +14,9 @@ from rag_pipeline import (
     NO_ANSWER_PHRASE,
     generate_answer_stream,
     get_citations,
+    get_next_topics,
+    get_prerequisites,
+    get_related_topics,
     is_relevant,
     load_data,
     retrieve,
@@ -31,7 +34,16 @@ EXAMPLE_QUESTIONS = [
     ("🤔 Compare CNN vs RNN", "#06B6D4"),
     ("📚 Recommend what I should learn next", "#EC4899"),
 ]
-UNSUPPORTED_TOPIC_SUGGESTIONS = ["Transformers", "CNN", "BERT", "RAG", "Autoencoders"]
+UNSUPPORTED_TOPIC_SUGGESTIONS = [
+    "Machine learning", "Deep learning", "Convolutional neural network",
+    "Natural language processing", "Large language model",
+    "Retrieval-augmented generation", "Reinforcement learning",
+    "Transformer (deep learning architecture)",
+]
+RAG_SOURCE_NOTE = (
+    "ℹ️ This response was generated using Retrieval-Augmented Generation (RAG) "
+    "from the curated AI/ML knowledge base."
+)
 
 # Topics grouped by subject area for a more organized sidebar, rather than
 # one long alphabetical list. Every title here must match a real entry in
@@ -83,8 +95,8 @@ if st.session_state.dark_mode:
     border_override = ""  # dark keeps its existing native border styling, untouched
 else:
     tokens = {
-        "bg": "#FFFFFF", "sidebar-bg": "#F5F5F7", "card-bg": "#FFFFFF",
-        "input-bg": "#FFFFFF", "text-primary": "#0E1117", "text-secondary": "#6B7280",
+        "bg": "#FFFFFF", "sidebar-bg": "#EEF0F3", "card-bg": "#FFFFFF",
+        "input-bg": "#FFFFFF", "text-primary": "#0E1117", "text-secondary": "#4B5563",
         "border": "#E5E7EB",
     }
     border_override = """
@@ -159,6 +171,23 @@ st.markdown(
     .st-key-card_4 [data-testid="stButton"] button {{ border-left-color: #06B6D4; }}
     .st-key-card_5 [data-testid="stButton"] button {{ border-left-color: #EC4899; }}
 
+    /* Clickable topic chips (Related Topics / Continue Learning / unsupported-topic
+       suggestions) -- smaller and more subdued than the example-question cards. */
+    [class*="st-key-chiprow_"] [data-testid="stButton"] button {{
+        border-left: none;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0.2rem 0.9rem;
+        font-size: 0.85rem;
+        font-weight: 400;
+    }}
+    [class*="st-key-chiprow_"] [data-testid="stButton"] button:hover {{
+        border-color: #3B82F6;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        filter: none;
+    }}
+
     /* Search bar / topic panel input field. */
     [data-testid="stTextInput"] input {{
         background-color: var(--input-bg) !important;
@@ -184,6 +213,20 @@ st.markdown(
 )
 
 
+def render_topic_chips(topics: list, key_prefix: str, label_prefix: str = ""):
+    """Renders a row of small pill-shaped buttons, one per topic. Clicking one
+    asks the tutor about that topic, the same way the example prompt cards do."""
+    if not topics:
+        return
+    with st.container(key=f"chiprow_{key_prefix}"):
+        cols = st.columns(len(topics))
+        for col, topic in zip(cols, topics):
+            with col:
+                if st.button(f"{label_prefix}{topic}", key=f"{key_prefix}_{topic}", use_container_width=True):
+                    st.session_state.pending_question = f"Explain {topic}"
+                    st.rerun()
+
+
 @st.cache_resource
 def load_pipeline():
     """Loads the chunks, FAISS index, and embedding model exactly once per
@@ -198,6 +241,8 @@ chunks, index, embedder = load_pipeline()
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "last_chip_data" not in st.session_state:
+    st.session_state.last_chip_data = None
 
 with st.sidebar:
     st.header("🎓 AI/ML Tutor")
@@ -225,6 +270,7 @@ with st.sidebar:
 
     if st.button("🗑️ Clear conversation", use_container_width=True):
         st.session_state.messages = []
+        st.session_state.last_chip_data = None
         st.rerun()
 
     st.divider()
@@ -280,6 +326,22 @@ if question:
 
     with st.chat_message("assistant", avatar=ASSISTANT_AVATAR):
         retrieved = retrieve(question, chunks, index, embedder)
+        relevant = is_relevant(retrieved)
+        citations = get_citations(retrieved) if relevant else []
+        primary_topic = citations[0][0] if citations else None
+
+        # Recommended Background has to render before the streamed answer,
+        # so it's shown as soon as we know the topic (before generation).
+        if primary_topic:
+            st.caption(f"📌 {primary_topic}")
+            prerequisites = get_prerequisites(primary_topic)
+            if prerequisites:
+                st.markdown("**Recommended Background**")
+                badge_cols = st.columns(len(prerequisites))
+                for col, prereq in zip(badge_cols, prerequisites):
+                    with col:
+                        st.badge(prereq, icon="📘", color="gray")
+
         # A placeholder lets us overwrite the streamed text afterward if it
         # turns out to be an unanswered/unsupported-topic response.
         placeholder = st.empty()
@@ -291,19 +353,50 @@ if question:
             answer = (
                 "This topic isn't currently available in my knowledge base.\n\n"
                 f"Here are some topics I can help with:\n{suggestions}\n\n"
-                "Browse the **📚 Topics Covered** panel in the sidebar for the full list."
+                "Browse the **📚 Topics Covered** panel in the sidebar for more, or try one below."
             )
             placeholder.markdown(answer)
-        elif is_relevant(retrieved):
-            citations = get_citations(retrieved)
+            st.session_state.last_chip_data = {"unsupported": True, "related": [], "next_topics": [], "topic": None}
+        elif relevant:
             if citations:
                 with st.expander("📖 Sources"):
                     for i, (title, url, snippet) in enumerate(citations, start=1):
                         st.markdown(f"**[{i}] [{title}]({url})**")
                         st.caption(f'"{snippet}"')
 
+            st.session_state.last_chip_data = {
+                "unsupported": False,
+                "related": get_related_topics(primary_topic) if primary_topic else [],
+                "next_topics": get_next_topics(primary_topic) if primary_topic else [],
+                "topic": primary_topic,
+            }
+        else:
+            st.session_state.last_chip_data = None
+
+        st.caption(RAG_SOURCE_NOTE)
+
     st.session_state.messages.append({"role": "assistant", "content": answer})
 
+# Interactive follow-up chips (Related Topics / Continue Learning / unsupported-topic
+# suggestions) for the most recent answer. Rendered unconditionally -- not nested
+# inside "if question" -- so their on_click handlers stay reachable on the rerun a
+# click itself triggers; nesting them inside "if question" would make Streamlit lose
+# the click, since that block doesn't re-execute once "question" reverts to None.
+chip_data = st.session_state.get("last_chip_data")
+if chip_data:
+    with st.chat_message("assistant", avatar=ASSISTANT_AVATAR):
+        if chip_data["unsupported"]:
+            render_topic_chips(UNSUPPORTED_TOPIC_SUGGESTIONS, key_prefix="unsupported")
+        else:
+            if chip_data["related"]:
+                st.markdown("**Related Topics**")
+                render_topic_chips(chip_data["related"], key_prefix="related")
+            if chip_data["next_topics"]:
+                st.markdown("**Continue Learning**")
+                st.caption(f"Current: {chip_data['topic']}")
+                render_topic_chips(chip_data["next_topics"], key_prefix="next", label_prefix="→ ")
+
+if question:
     # Auto-scroll to the latest response so users don't have to scroll manually.
     # Streamlit's actual scrolling element is stAppScrollToBottomContainer --
     # not the window/body, which never scrolls in this layout.

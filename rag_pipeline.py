@@ -57,7 +57,13 @@ Rules:
   factual question about an AI/ML concept and the provided context genuinely doesn't
   cover it. Never say this in response to a conversational reply, acknowledgment, or a
   request to continue/try again -- instead keep the conversation going naturally (e.g.
-  ask a new quiz question if that's what's being requested)."""
+  ask a new quiz question if that's what's being requested).
+- When explaining a concept in depth (not a quiz question, not evaluating an answer, not
+  a short conversational reply), structure the answer with markdown headers, using only
+  the ones that make sense: **Overview** (1-2 sentences), **Explanation** (the main
+  content), **Example** (a short code or real-world example, only if it genuinely helps),
+  **Key Takeaways** (2-3 bullet points). Skip this structure entirely for quiz questions,
+  answer evaluations, or short conversational replies -- keep those short and natural."""
 
 # Phrase we check for to decide whether to hide the "Sources" section in the UI --
 # no point citing sources for an answer that admits it isn't grounded in any of them.
@@ -173,6 +179,208 @@ def get_citations(retrieved: list) -> list:
         title = SOURCE_TITLES.get(source, source)
         citations.append((title, wikipedia_url(title), make_snippet(text)))
     return citations
+
+
+# Hand-curated topic graph (related / prerequisite / next) over the 35 topics
+# in collect_data.py's TOPICS list. Kept static and deterministic rather than
+# LLM-generated -- cheap, predictable, and every entry is guaranteed to exist
+# in the knowledge base (no risk of hallucinated topic names).
+TOPIC_RELATIONSHIPS = {
+    "Machine learning": {
+        "related": ["Deep learning", "Supervised learning", "Unsupervised learning"],
+        "prerequisites": [],
+        "next": ["Supervised learning", "Unsupervised learning", "Deep learning"],
+    },
+    "Supervised learning": {
+        "related": ["Unsupervised learning", "Overfitting", "Ensemble learning"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Overfitting", "Bias-variance tradeoff", "Ensemble learning"],
+    },
+    "Unsupervised learning": {
+        "related": ["Supervised learning", "Semi-supervised learning", "Autoencoder"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Semi-supervised learning", "Autoencoder", "Feature engineering"],
+    },
+    "Semi-supervised learning": {
+        "related": ["Supervised learning", "Unsupervised learning", "Transfer learning"],
+        "prerequisites": ["Supervised learning", "Unsupervised learning"],
+        "next": ["Transfer learning", "Data augmentation"],
+    },
+    "Overfitting": {
+        "related": ["Bias-variance tradeoff", "Regularization (mathematics)", "Ensemble learning"],
+        "prerequisites": ["Supervised learning"],
+        "next": ["Regularization (mathematics)", "Bias-variance tradeoff", "Hyperparameter (machine learning)"],
+    },
+    "Regularization (mathematics)": {
+        "related": ["Overfitting", "Bias-variance tradeoff", "Hyperparameter (machine learning)"],
+        "prerequisites": ["Overfitting"],
+        "next": ["Hyperparameter (machine learning)", "Ensemble learning"],
+    },
+    "Bias-variance tradeoff": {
+        "related": ["Overfitting", "Regularization (mathematics)", "Ensemble learning"],
+        "prerequisites": ["Supervised learning", "Overfitting"],
+        "next": ["Regularization (mathematics)", "Ensemble learning"],
+    },
+    "Feature engineering": {
+        "related": ["Data augmentation", "Overfitting", "Machine learning"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Data augmentation", "Hyperparameter (machine learning)"],
+    },
+    "Hyperparameter (machine learning)": {
+        "related": ["Overfitting", "Regularization (mathematics)", "Gradient descent"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Regularization (mathematics)", "Ensemble learning"],
+    },
+    "Ensemble learning": {
+        "related": ["Supervised learning", "Overfitting", "Bias-variance tradeoff"],
+        "prerequisites": ["Supervised learning"],
+        "next": ["Transfer learning", "Feature engineering"],
+    },
+    "Transfer learning": {
+        "related": ["Fine-tuning (deep learning)", "Deep learning", "Semi-supervised learning"],
+        "prerequisites": ["Deep learning"],
+        "next": ["Fine-tuning (deep learning)", "Convolutional neural network"],
+    },
+    "Data augmentation": {
+        "related": ["Feature engineering", "Overfitting", "Convolutional neural network"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Convolutional neural network", "Generative adversarial network"],
+    },
+    "Deep learning": {
+        "related": ["Artificial neural network", "Machine learning", "Backpropagation"],
+        "prerequisites": ["Machine learning", "Artificial neural network"],
+        "next": ["Artificial neural network", "Backpropagation", "Convolutional neural network"],
+    },
+    "Artificial neural network": {
+        "related": ["Deep learning", "Backpropagation", "Gradient descent"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Backpropagation", "Gradient descent", "Deep learning"],
+    },
+    "Backpropagation": {
+        "related": ["Gradient descent", "Artificial neural network", "Deep learning"],
+        "prerequisites": ["Artificial neural network", "Gradient descent"],
+        "next": ["Gradient descent", "Batch normalization"],
+    },
+    "Gradient descent": {
+        "related": ["Backpropagation", "Artificial neural network", "Hyperparameter (machine learning)"],
+        "prerequisites": ["Artificial neural network"],
+        "next": ["Backpropagation", "Batch normalization"],
+    },
+    "Convolutional neural network": {
+        "related": ["Recurrent neural network", "Deep learning", "Data augmentation"],
+        "prerequisites": ["Artificial neural network", "Deep learning"],
+        "next": ["Recurrent neural network", "Batch normalization", "Transfer learning"],
+    },
+    "Recurrent neural network": {
+        "related": ["Long short-term memory", "Convolutional neural network", "Deep learning"],
+        "prerequisites": ["Artificial neural network", "Deep learning"],
+        "next": ["Long short-term memory", "Attention (machine learning)"],
+    },
+    "Long short-term memory": {
+        "related": ["Recurrent neural network", "Natural language processing", "Attention (machine learning)"],
+        "prerequisites": ["Recurrent neural network"],
+        "next": ["Attention (machine learning)", "Transformer (deep learning architecture)"],
+    },
+    "Batch normalization": {
+        "related": ["Deep learning", "Gradient descent", "Convolutional neural network"],
+        "prerequisites": ["Artificial neural network", "Gradient descent"],
+        "next": ["Convolutional neural network", "Overfitting"],
+    },
+    "Autoencoder": {
+        "related": ["Unsupervised learning", "Generative adversarial network", "Deep learning"],
+        "prerequisites": ["Artificial neural network", "Unsupervised learning"],
+        "next": ["Generative adversarial network", "Feature engineering"],
+    },
+    "Generative adversarial network": {
+        "related": ["Autoencoder", "Deep learning", "Data augmentation"],
+        "prerequisites": ["Deep learning", "Autoencoder"],
+        "next": ["Autoencoder", "Data augmentation"],
+    },
+    "Natural language processing": {
+        "related": ["Word embedding", "Large language model", "Attention (machine learning)"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Word embedding", "Attention (machine learning)", "Transformer (deep learning architecture)"],
+    },
+    "Large language model": {
+        "related": ["Generative pre-trained transformer", "Transformer (deep learning architecture)", "Natural language processing"],
+        "prerequisites": ["Transformer (deep learning architecture)", "Natural language processing"],
+        "next": ["Generative pre-trained transformer", "Prompt engineering", "Fine-tuning (deep learning)"],
+    },
+    "Generative pre-trained transformer": {
+        "related": ["Large language model", "Transformer (deep learning architecture)", "Attention (machine learning)"],
+        "prerequisites": ["Transformer (deep learning architecture)"],
+        "next": ["Large language model", "Prompt engineering", "Fine-tuning (deep learning)"],
+    },
+    "Word embedding": {
+        "related": ["Natural language processing", "Attention (machine learning)", "Vector database"],
+        "prerequisites": ["Natural language processing"],
+        "next": ["Attention (machine learning)", "Transformer (deep learning architecture)", "Vector database"],
+    },
+    "Attention (machine learning)": {
+        "related": ["Transformer (deep learning architecture)", "Word embedding", "Recurrent neural network"],
+        "prerequisites": ["Word embedding", "Recurrent neural network"],
+        "next": ["Transformer (deep learning architecture)", "Large language model"],
+    },
+    "Transformer (deep learning architecture)": {
+        "related": ["Attention (machine learning)", "Large language model", "Generative pre-trained transformer"],
+        "prerequisites": ["Attention (machine learning)"],
+        "next": ["Large language model", "Generative pre-trained transformer", "Fine-tuning (deep learning)"],
+    },
+    "Fine-tuning (deep learning)": {
+        "related": ["Transfer learning", "Large language model", "Prompt engineering"],
+        "prerequisites": ["Transfer learning", "Large language model"],
+        "next": ["Prompt engineering", "Retrieval-augmented generation"],
+    },
+    "Retrieval-augmented generation": {
+        "related": ["Vector database", "Prompt engineering", "Large language model"],
+        "prerequisites": ["Large language model", "Vector database"],
+        "next": ["Vector database", "Prompt engineering", "LangChain"],
+    },
+    "Prompt engineering": {
+        "related": ["Large language model", "Fine-tuning (deep learning)", "Retrieval-augmented generation"],
+        "prerequisites": ["Large language model"],
+        "next": ["Retrieval-augmented generation", "LangChain"],
+    },
+    "Vector database": {
+        "related": ["Retrieval-augmented generation", "Word embedding", "LangChain"],
+        "prerequisites": ["Word embedding"],
+        "next": ["Retrieval-augmented generation", "LangChain"],
+    },
+    "LangChain": {
+        "related": ["Retrieval-augmented generation", "Vector database", "Prompt engineering"],
+        "prerequisites": ["Retrieval-augmented generation"],
+        "next": ["Vector database", "Prompt engineering"],
+    },
+    "Reinforcement learning": {
+        "related": ["Machine learning", "Explainable artificial intelligence", "Deep learning"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Explainable artificial intelligence"],
+    },
+    "Explainable artificial intelligence": {
+        "related": ["Reinforcement learning", "Machine learning", "Deep learning"],
+        "prerequisites": ["Machine learning"],
+        "next": ["Reinforcement learning"],
+    },
+}
+
+
+def _known_topics(topics: list) -> list:
+    """Filters a topic list down to ones that actually exist in this
+    knowledge base -- callers should hide their section entirely if this
+    comes back empty."""
+    return [t for t in topics if t in TOPIC_RELATIONSHIPS]
+
+
+def get_related_topics(topic: str) -> list:
+    return _known_topics(TOPIC_RELATIONSHIPS.get(topic, {}).get("related", []))
+
+
+def get_prerequisites(topic: str) -> list:
+    return _known_topics(TOPIC_RELATIONSHIPS.get(topic, {}).get("prerequisites", []))
+
+
+def get_next_topics(topic: str) -> list:
+    return _known_topics(TOPIC_RELATIONSHIPS.get(topic, {}).get("next", []))
 
 
 def answer_question_data(query: str, chunks, index, embedder):
