@@ -221,7 +221,12 @@ if question:
     st.session_state.messages.append({"role": "assistant", "content": answer})
 
     # Auto-scroll to the latest response so users don't have to scroll manually.
+    # Streamlit's actual scrolling element is stAppScrollToBottomContainer --
+    # not the window/body, which never scrolls in this layout.
     st.components.v1.html(
-        "<script>window.parent.scrollTo(0, window.parent.document.body.scrollHeight);</script>",
+        """<script>
+        var el = window.parent.document.querySelector('[data-testid="stAppScrollToBottomContainer"]');
+        if (el) { el.scrollTop = el.scrollHeight; }
+        </script>""",
         height=0,
     )
