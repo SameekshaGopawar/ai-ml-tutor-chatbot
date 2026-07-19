@@ -35,6 +35,12 @@ def wikipedia_url(title: str) -> str:
 
 TOP_K = 3
 
+# Below this similarity score, retrieved chunks are treated as unrelated noise
+# rather than real context -- short conversational replies like "yes" or
+# "continue" score ~0.17-0.32 here, while genuine factual questions score
+# ~0.6-0.8+, so 0.4 cleanly separates the two.
+RELEVANCE_THRESHOLD = 0.4
+
 SYSTEM_PROMPT = """You are a friendly, patient AI/ML tutor helping a student who is new to machine learning.
 
 Rules:
@@ -42,11 +48,16 @@ Rules:
 - If you must use a technical term, briefly define it in the same sentence.
 - Keep answers short: 2-4 sentences, unless the question genuinely needs more.
 - Use an everyday analogy if it would help understanding.
-- You can see earlier turns of this conversation -- use them naturally for follow-ups
-  (e.g. "was I correct?", "can you clarify that?", "quiz me again").
-- For factual questions about AI/ML concepts, only use the provided context to answer.
-  If the context doesn't contain the answer, say "I don't know based on the given context."
-  -- don't make anything up."""
+- You can see earlier turns of this conversation -- use them naturally for follow-ups,
+  acknowledgments, and conversational replies (e.g. "yes", "was I correct?", "try another
+  question", "continue"). For these, rely on the conversation history and your own
+  reasoning -- ignore the retrieved context below if it isn't actually relevant to a
+  short reply like this.
+- Only say "I don't know based on the given context." when the user asks a specific
+  factual question about an AI/ML concept and the provided context genuinely doesn't
+  cover it. Never say this in response to a conversational reply, acknowledgment, or a
+  request to continue/try again -- instead keep the conversation going naturally (e.g.
+  ask a new quiz question if that's what's being requested)."""
 
 # Phrase we check for to decide whether to hide the "Sources" section in the UI --
 # no point citing sources for an answer that admits it isn't grounded in any of them.
@@ -78,12 +89,27 @@ def retrieve(query: str, chunks: list, index: faiss.Index, embedder: SentenceTra
     return [(chunks[i], float(score)) for i, score in zip(indices[0], scores[0])]
 
 
+def is_relevant(retrieved: list) -> bool:
+    """Whether the retrieved chunks are an actual topical match rather than
+    noise -- e.g. a short conversational reply like "yes" or "continue"
+    still returns 3 chunks from FAISS (it always returns k), but their
+    scores sit well below a real question's, so we can tell the two apart."""
+    best_score = max((score for _, score in retrieved), default=0.0)
+    return best_score >= RELEVANCE_THRESHOLD
+
+
 def build_messages(query: str, retrieved: list, history: list | None = None) -> list:
     """Builds the full message list sent to the model: system prompt, then
     the plain prior conversation turns (no retrieved context re-sent for
     those -- just what was actually said, to keep prompts small), then the
     current turn's retrieved context + question."""
-    context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
+    if is_relevant(retrieved):
+        context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
+    else:
+        # Don't hand the model weakly-related chunks for what's likely a
+        # conversational reply -- that's what caused it to reference
+        # unrelated topics (e.g. "chain-of-thought prompting") after "yes".
+        context = "(No closely related reference material was found for this message.)"
     user_message = USER_TEMPLATE.format(context=context, question=query)
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]

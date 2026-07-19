@@ -14,6 +14,7 @@ from rag_pipeline import (
     NO_ANSWER_PHRASE,
     generate_answer_stream,
     get_citations,
+    is_relevant,
     load_data,
     retrieve,
 )
@@ -74,7 +75,29 @@ st.markdown(
         font-family: 'Poppins', sans-serif;
     }
     h1, h2, h3 {
-        color: #C4B5FD;
+        color: #60A5FA !important; /* lighter tint of the primary blue accent, for contrast on dark bg */
+    }
+
+    /* Buttons (example prompt cards, Clear conversation) -- soft secondary-purple
+       accent at rest, transitioning to the primary blue accent on hover. */
+    [data-testid="stButton"] button {
+        border-left: 3px solid #8B5CF6;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    [data-testid="stButton"] button:hover {
+        border-color: #3B82F6;
+        color: #3B82F6;
+    }
+
+    /* Search bar focus state uses the primary accent. */
+    [data-testid="stTextInput"] input:focus {
+        border-color: #3B82F6 !important;
+        box-shadow: 0 0 0 1px #3B82F6 !important;
+    }
+
+    /* Expander (Topics Covered panel) header accent on hover. */
+    [data-testid="stExpander"] summary:hover {
+        color: #3B82F6;
     }
     </style>
     """,
@@ -102,7 +125,7 @@ with st.sidebar:
     st.caption("AI/ML tutor powered by Retrieval-Augmented Generation (RAG) using a curated knowledge base.")
 
     total_topics = sum(len(topics) for topics in TOPIC_CATEGORIES.values())
-    st.badge(f"Built on a curated AI/ML knowledge base ({total_topics} topics)", icon="📚", color="violet")
+    st.badge(f"Built on a curated AI/ML knowledge base ({total_topics} topics)", icon="📚", color="blue")
 
     with st.expander(f"📚 Topics Covered ({total_topics})"):
         search = st.text_input("Search topics", placeholder="🔍 Search topics...", label_visibility="collapsed")
@@ -113,7 +136,7 @@ with st.sidebar:
             matched = [t for t in topics if query in t.lower()] if query else topics
             if matched:
                 found_any = True
-                st.markdown(f"**{category}**")
+                st.markdown(f":violet[**{category}**]")
                 for topic in matched:
                     st.caption(topic)
 
@@ -187,7 +210,7 @@ if question:
                 "Browse the **📚 Topics Covered** panel in the sidebar for the full list."
             )
             placeholder.markdown(answer)
-        else:
+        elif is_relevant(retrieved):
             citations = get_citations(retrieved)
             if citations:
                 with st.expander("📖 Sources"):
