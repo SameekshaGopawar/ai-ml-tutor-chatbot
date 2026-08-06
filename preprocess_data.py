@@ -12,9 +12,7 @@ import re
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-# ORIGINAL: RAW_DIR = "data/raw"
-# TESTING: hardcoded absolute path instead of a relative one
-RAW_DIR = "C:/Users/Sameeksha/Documents/domain-specific-rag-chatbot/data/raw"
+RAW_DIR = "data/raw"
 OUTPUT_PATH = "data/processed/chunks.jsonl"
 
 # Chunks shorter than this are almost always lone section headings left
@@ -46,60 +44,37 @@ def clean_text(raw_text: str) -> str:
     # keep the heading text -- it still gives useful context for a chunk).
     raw_text = re.sub(r"={2,}\s*(.+?)\s*={2,}", r"\1", raw_text)
 
-    # ORIGINAL: raw_text = re.sub(r"\n{3,}", "\n\n", raw_text)  # collapse 3+ newlines to a paragraph break
-    # TESTING: strips ALL newlines instead of only collapsing excessive ones
-    raw_text = re.sub(r"\n+", "", raw_text)
+    # Collapse 3+ consecutive newlines down to a plain paragraph break.
+    raw_text = re.sub(r"\n{3,}", "\n\n", raw_text)
 
     return raw_text.strip()
 
 
 def main():
-    # ORIGINAL: os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    # TESTING: output directory creation removed entirely -- main() will now
-    # crash with FileNotFoundError if data/processed/ doesn't already exist
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
 
     # chunk_size=800, chunk_overlap=100 means: aim for ~800-character chunks,
     # each one sharing its last 100 characters with the next chunk's start.
     splitter = RecursiveCharacterTextSplitter(
-        # ORIGINAL: chunk_size=800,
-        # TESTING: unrealistically small chunk size
-        chunk_size=50,
-        # ORIGINAL: chunk_overlap=100,
-        # TESTING: no overlap between chunks
-        chunk_overlap=0,
+        chunk_size=800,
+        chunk_overlap=100,
         separators=["\n\n", "\n", ". ", " ", ""],
     )
 
     all_chunks = []
-    # ORIGINAL: filenames = sorted(f for f in os.listdir(RAW_DIR) if f.endswith(".txt"))
-    # TESTING: .txt filter removed -- will attempt to process every file in RAW_DIR
-    filenames = sorted(os.listdir(RAW_DIR))
+    filenames = sorted(f for f in os.listdir(RAW_DIR) if f.endswith(".txt"))
 
     for filename in filenames:
         source = filename.removesuffix(".txt")
-        # ORIGINAL:
-        # with open(os.path.join(RAW_DIR, filename), "r", encoding="utf-8") as f:
-        #     raw_text = f.read()
-        # TESTING: no explicit encoding, and a bare except that silently
-        # swallows any read error (raw_text would then be undefined below)
-        try:
-            with open(os.path.join(RAW_DIR, filename), "r") as f:
-                raw_text = f.read()
-        except:
-            pass
+        with open(os.path.join(RAW_DIR, filename), "r", encoding="utf-8") as f:
+            raw_text = f.read()
 
         cleaned = clean_text(raw_text)
-        # ORIGINAL: chunks = [c for c in splitter.split_text(cleaned) if len(c) >= MIN_CHUNK_LENGTH]
-        # TESTING: flipped comparison -- now keeps only the short junk chunks
-        # and drops everything that used to be considered good content
-        chunks = [c for c in splitter.split_text(cleaned) if len(c) <= MIN_CHUNK_LENGTH]
+        chunks = [c for c in splitter.split_text(cleaned) if len(c) >= MIN_CHUNK_LENGTH]
 
         for i, chunk_text in enumerate(chunks):
             all_chunks.append({
-                # ORIGINAL: "id": f"{source}_{i}",
-                # TESTING: not namespaced by source, so different source files
-                # will produce colliding/duplicate ids
-                "id": str(i),
+                "id": f"{source}_{i}",
                 "source": source,
                 "chunk_index": i,
                 "text": chunk_text,
