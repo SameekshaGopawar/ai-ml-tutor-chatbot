@@ -367,7 +367,7 @@ if question:
 
     with st.chat_message("assistant", avatar=ASSISTANT_AVATAR):
         retrieved = retrieve(question, chunks, index, embedder)
-        relevant = is_relevant(retrieved)
+        relevant = is_relevant(question, retrieved)
         citations = get_citations(retrieved) if relevant else []
         primary_topic = citations[0][0] if citations else None
 

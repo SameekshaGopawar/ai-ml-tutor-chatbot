@@ -95,11 +95,21 @@ def retrieve(query: str, chunks: list, index: faiss.Index, embedder: SentenceTra
     return [(chunks[i], float(score)) for i, score in zip(indices[0], scores[0])]
 
 
-def is_relevant(retrieved: list) -> bool:
+def is_relevant(query: str, retrieved: list) -> bool:
     """Whether the retrieved chunks are an actual topical match rather than
     noise -- e.g. a short conversational reply like "yes" or "continue"
     still returns 3 chunks from FAISS (it always returns k), but their
-    scores sit well below a real question's, so we can tell the two apart."""
+    scores sit well below a real question's, so we can tell the two apart.
+
+    Short numeric/letter replies (quiz answers like "1" or "2") are an
+    exception found via testing: they can score just above the threshold by
+    coincidence (e.g. "1" matched transformer/gradient-descent chunks at
+    ~0.41, likely due to numbered equations/lists in that text), so anything
+    this short is treated as non-topical outright rather than trusting the
+    similarity score for it -- a genuine factual question is never this short.
+    """
+    if len(query.strip()) <= 3:
+        return False
     best_score = max((score for _, score in retrieved), default=0.0)
     return best_score >= RELEVANCE_THRESHOLD
 
@@ -109,7 +119,7 @@ def build_messages(query: str, retrieved: list, history: list | None = None) -> 
     the plain prior conversation turns (no retrieved context re-sent for
     those -- just what was actually said, to keep prompts small), then the
     current turn's retrieved context + question."""
-    if is_relevant(retrieved):
+    if is_relevant(query, retrieved):
         context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
     else:
         # Don't hand the model weakly-related chunks for what's likely a
