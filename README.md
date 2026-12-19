@@ -29,10 +29,10 @@ flowchart LR
     G --> A[Answer + citations\n+ related topics]
 ```
 
-1. **Retrieve** — the question is embedded locally with `all-MiniLM-L6-v2` and matched against a FAISS index of 2,461 chunks pulled from 35 curated Wikipedia articles.
-2. **Filter noise** — a relevance threshold (tuned empirically) distinguishes real questions from short conversational replies like "yes" or "continue," so quiz follow-ups don't get confused by irrelevant retrieved context.
-3. **Generate** — the retrieved context, conversation history, and question are sent to `gpt-4o-mini`, which streams back a structured, grounded answer.
-4. **Enrich** — the answer is paired with deduplicated citations, and a static topic-relationship graph surfaces related topics, prerequisites, and a suggested next-learning path — all without extra LLM calls.
+1. **Retrieve** — the question (with conversational query rewriting for pronoun-heavy follow-ups) is embedded locally with `all-MiniLM-L6-v2` and matched against a FAISS index of 2,461 chunks pulled from 35 curated Wikipedia articles.
+2. **Filter noise** — `is_relevant()` combines a `0.4` cosine similarity threshold with explicit filtering for single-character quiz answers (`"1"`, `"a"`) and short conversational replies (`"yes"`, `"continue"`), while preserving domain acronyms (`"CNN"`, `"RNN"`, `"RAG"`, `"LLM"`).
+3. **Generate** — source-labeled context chunks (`[Source i: Title]`), conversation history, and the question are sent to `gpt-4o-mini` (with `max_tokens=500`, `timeout=30s`, and error handling), which streams back a structured, grounded answer or refuses out-of-KB topics.
+4. **Enrich** — once groundedness is confirmed, the answer is paired with deduplicated citations, and a static topic-relationship graph surfaces related topics, prerequisites, and a suggested next-learning path — all without extra LLM calls.
 
 ## Tech stack
 
@@ -65,8 +65,12 @@ domain-specific-rag-chatbot/
 ├── preprocess_data.py      # cleans + chunks -> data/processed/chunks.jsonl
 ├── build_embeddings.py     # embeds chunks -> chunk_embeddings.npy
 ├── build_faiss_index.py    # builds FAISS index -> chunks.index
-├── rag_pipeline.py         # core logic: retrieve, generate, citations, topic graph, CLI
+├── rag_pipeline.py         # core logic: retrieve, query rewrite, generate, citations, topic graph, CLI
 ├── app.py                  # Streamlit UI (imports from rag_pipeline.py, no logic of its own)
+├── eval/
+│   ├── dataset.jsonl        # 26-case golden Q&A benchmark (conceptual, acronym, comparison, multi-turn, out-of-KB)
+│   ├── run_eval.py          # offline evaluation runner (Recall@K, MRR, faithfulness, refusal accuracy)
+│   └── results.json         # latest evaluation report
 ├── data/
 │   ├── raw/                 # raw Wikipedia article text
 │   └── processed/           # chunks, embeddings, FAISS index (the live corpus)
@@ -106,6 +110,37 @@ python rag_pipeline.py "What is overfitting?"   # CLI, one-shot
 - **Conversation memory without re-sending context** — only the last 3 exchanges (plain text, no retrieved chunks) are replayed to the model, keeping prompt size and cost down while still supporting natural follow-ups.
 - **Topic relationships are a static, hand-curated graph, not an LLM call** — related topics, prerequisites, and "continue learning" suggestions are computed for free from a lookup table instead of an extra API round-trip, which keeps the app fast and the OpenAI bill predictable.
 - **Friendly fallback over silent failure** — if the knowledge base genuinely doesn't cover a topic, the model is instructed to say so explicitly, and the UI turns that into a helpful "here's what I *can* help with" response instead of a bare "I don't know."
+
+## Evaluation results
+
+Evaluated offline across 26 golden test cases (`eval/dataset.jsonl`) covering conceptual questions (12), short acronyms (4), multi-topic comparisons (3), multi-turn follow-ups (3), and out-of-KB negatives (4):
+
+| Metric | Baseline | Current (`rag-eval-p0-fixes`) |
+|---|---:|---:|
+| **Effective `Recall@3`** | 61.90% | **90.48%** |
+| **Raw `Recall@3`** | 80.95% | **90.48%** |
+| **MRR** | 0.8095 | **0.9048** |
+| **Acronym Effective `Recall@3`** | 0.00% | **100.00%** |
+| **Multi-Turn `Recall@3` & `MRR`** | 0.00% | **100.00%** |
+| **Out-of-KB Refusal Accuracy** | 50.00% | **100.00%** |
+| **Mean Faithfulness (In-KB)** | 100.00% | **100.00%** |
+| **Mean Answer Relevance (In-KB)** | 97.73% | **100.00%** |
+
+Run locally:
+```bash
+python eval/run_eval.py --skip-gen   # retrieval-only (zero API cost)
+python eval/run_eval.py              # full retrieval + faithfulness + refusal eval
+```
+
+## Version control & branching
+
+*Last updated: 2026-12-19*
+
+| Branch | Status | Purpose |
+|---|---|---|
+| `master` | Production (live) | Stable release deployed on Streamlit Community Cloud (auto-redeploys on merge/push to `master`). |
+| `rag-eval-p0-fixes` | Active development | Contains P0 retrieval/grounding fixes (`bb7b52e`, 2026-12-19) and the offline evaluation suite (`eval/`). Kept separate from `master` until all planned improvements are complete. |
+| `rag_improvement` | Archived / prior WIP | Earlier exploration branch (`f1dfcc2`, 2026-12-16). |
 
 ## Author
 
