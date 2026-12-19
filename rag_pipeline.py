@@ -7,12 +7,13 @@ query -> embed -> FAISS similarity search over indexed chunk embeddings
 
 import json
 import os
+import re
 import sys
 
 import faiss
 import numpy as np
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 from sentence_transformers import SentenceTransformer
 
 from collect_data import TOPICS, slugify
@@ -53,11 +54,17 @@ Rules:
   question", "continue"). For these, rely on the conversation history and your own
   reasoning -- ignore the retrieved context below if it isn't actually relevant to a
   short reply like this.
-- Only say "I don't know based on the given context." when the user asks a specific
-  factual question about an AI/ML concept and the provided context genuinely doesn't
-  cover it. Never say this in response to a conversational reply, acknowledgment, or a
-  request to continue/try again -- instead keep the conversation going naturally (e.g.
-  ask a new quiz question if that's what's being requested).
+- Only use facts from the provided Context below (and earlier conversation turns for
+  follow-ups) when answering factual AI/ML questions. Never answer a factual AI/ML
+  question from outside knowledge if the Context does not cover that specific concept
+  (or says no closely related reference material was found).
+- If the user asks a specific factual question about an AI/ML concept, algorithm, or
+  topic that is not covered in the provided Context, reply ONLY with:
+  "I don't know based on the given context."
+- Never say "I don't know based on the given context." in response to a conversational
+  reply, acknowledgment, quiz answer check (e.g. "yes", "was I correct?", "try another
+  question", "continue"), or a request to keep going -- instead rely on the conversation
+  history and keep the conversation going naturally.
 - When explaining a concept in depth (not a quiz question, not evaluating an answer, not
   a short conversational reply), structure the answer with markdown headers, using only
   the ones that make sense: **Overview** (1-2 sentences), **Explanation** (the main
@@ -84,9 +91,64 @@ def load_data():
     return chunks, index
 
 
-def retrieve(query: str, chunks: list, index: faiss.Index, embedder: SentenceTransformer, k: int = TOP_K):
+_CONVERSATIONAL_REPLIES = {
+    "yes", "no", "ok", "okay", "yep", "nope", "sure", "thanks", "thank you",
+    "continue", "next", "more", "go on", "try again", "another",
+}
+_REFERENTIAL_PATTERN = re.compile(
+    r"\b(it|its|this|that|they|them|those|these|such|above|previous)\b",
+    re.IGNORECASE,
+)
+
+
+def rewrite_query(query: str, history: list | None = None) -> str:
+    """Resolves pronouns/references in multi-turn follow-up questions into a
+    standalone search query for FAISS, using gpt-4o-mini only when needed."""
+    if not history:
+        return query
+    q = query.strip()
+    if not q or q.lower() in _CONVERSATIONAL_REPLIES or re.fullmatch(r"[0-9]+|[a-zA-Z]", q):
+        return query
+    if not _REFERENTIAL_PATTERN.search(q) and len(q.split()) >= 5:
+        return query
+
+    recent = "\n".join(f"{m['role']}: {m['content'][:250]}" for m in history[-4:])
+    try:
+        resp = client.chat.completions.create(
+            model=GENERATION_MODEL_NAME,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Rewrite the user's latest message into a standalone search query "
+                        "for an AI/ML knowledge base using the conversation history. "
+                        "If it is a conversational reply (e.g. 'was I correct?', 'continue', 'yes'), "
+                        "return it unchanged. Output ONLY the rewritten query."
+                    ),
+                },
+                {"role": "user", "content": f"History:\n{recent}\n\nLatest message: {q}"},
+            ],
+            temperature=0.0,
+            max_tokens=40,
+            timeout=15.0,
+        )
+        rewritten = (resp.choices[0].message.content or "").strip()
+        return rewritten or query
+    except OpenAIError:
+        return query
+
+
+def retrieve(
+    query: str,
+    chunks: list,
+    index: faiss.Index,
+    embedder: SentenceTransformer,
+    k: int = TOP_K,
+    history: list | None = None,
+):
+    search_query = rewrite_query(query, history)
     # FAISS expects a 2D array of queries (even for just one) and float32 dtype.
-    query_vec = embedder.encode(query, normalize_embeddings=True).astype("float32").reshape(1, -1)
+    query_vec = embedder.encode(search_query, normalize_embeddings=True).astype("float32").reshape(1, -1)
 
     # search() returns two arrays: similarity scores and the matching indices,
     # each shaped (num_queries, k). We only sent 1 query, so we take row [0].
@@ -95,11 +157,19 @@ def retrieve(query: str, chunks: list, index: faiss.Index, embedder: SentenceTra
     return [(chunks[i], float(score)) for i, score in zip(indices[0], scores[0])]
 
 
-def is_relevant(retrieved: list) -> bool:
+def is_relevant(query: str, retrieved: list) -> bool:
     """Whether the retrieved chunks are an actual topical match rather than
-    noise -- e.g. a short conversational reply like "yes" or "continue"
-    still returns 3 chunks from FAISS (it always returns k), but their
-    scores sit well below a real question's, so we can tell the two apart."""
+    noise -- e.g. a short conversational reply like "yes" or "continue", or a
+    single-letter/numeric quiz answer like "1" or "a".
+
+    Domain acronyms (e.g. "CNN", "RNN", "RAG", "LLM") are NOT blocked here and
+    are evaluated normally against RELEVANCE_THRESHOLD.
+    """
+    q = query.strip()
+    if not q:
+        return False
+    if re.fullmatch(r"[0-9]+|[a-zA-Z]", q) or q.lower() in _CONVERSATIONAL_REPLIES:
+        return False
     best_score = max((score for _, score in retrieved), default=0.0)
     return best_score >= RELEVANCE_THRESHOLD
 
@@ -109,12 +179,15 @@ def build_messages(query: str, retrieved: list, history: list | None = None) -> 
     the plain prior conversation turns (no retrieved context re-sent for
     those -- just what was actually said, to keep prompts small), then the
     current turn's retrieved context + question."""
-    if is_relevant(retrieved):
-        context = "\n\n".join(chunk["text"] for chunk, _score in retrieved)
+    if is_relevant(query, retrieved):
+        formatted_chunks = []
+        for idx, (chunk, _score) in enumerate(retrieved, start=1):
+            title = SOURCE_TITLES.get(chunk["source"], chunk["source"])
+            formatted_chunks.append(f"[Source {idx}: {title}]\n{chunk['text']}")
+        context = "\n\n".join(formatted_chunks)
     else:
         # Don't hand the model weakly-related chunks for what's likely a
-        # conversational reply -- that's what caused it to reference
-        # unrelated topics (e.g. "chain-of-thought prompting") after "yes".
+        # conversational reply or out-of-KB query.
         context = "(No closely related reference material was found for this message.)"
     user_message = USER_TEMPLATE.format(context=context, question=query)
 
@@ -129,28 +202,38 @@ def generate_answer(query: str, retrieved: list, history: list | None = None) ->
     # The "system" message sets persona/behavior; prior turns (if any) give
     # the model memory of the conversation so far; the final "user" message
     # carries the current task (context + question).
-    response = client.chat.completions.create(
-        model=GENERATION_MODEL_NAME,
-        messages=build_messages(query, retrieved, history),
-        temperature=0.2,
-    )
-    return response.choices[0].message.content
+    try:
+        response = client.chat.completions.create(
+            model=GENERATION_MODEL_NAME,
+            messages=build_messages(query, retrieved, history),
+            temperature=0.2,
+            max_tokens=500,
+            timeout=30.0,
+        )
+        return response.choices[0].message.content
+    except OpenAIError as exc:
+        return f"Sorry, I ran into an API error while generating a response: {exc}"
 
 
 def generate_answer_stream(query: str, retrieved: list, history: list | None = None):
     """Same as generate_answer, but yields text fragments as they arrive
     instead of waiting for the full response -- used by the Streamlit app
     to show the answer 'typing' in real time via st.write_stream()."""
-    stream = client.chat.completions.create(
-        model=GENERATION_MODEL_NAME,
-        messages=build_messages(query, retrieved, history),
-        temperature=0.2,
-        stream=True,
-    )
-    for chunk in stream:
-        delta = chunk.choices[0].delta.content
-        if delta:
-            yield delta
+    try:
+        stream = client.chat.completions.create(
+            model=GENERATION_MODEL_NAME,
+            messages=build_messages(query, retrieved, history),
+            temperature=0.2,
+            max_tokens=500,
+            timeout=30.0,
+            stream=True,
+        )
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content
+            if delta:
+                yield delta
+    except OpenAIError as exc:
+        yield f"Sorry, I ran into an API error while generating a response: {exc}"
 
 
 def make_snippet(text: str, max_length: int = 150) -> str:

@@ -1,0 +1,759 @@
+{
+  "summary": {
+    "total_cases": 26,
+    "top_k": 3,
+    "relevance_threshold": 0.4,
+    "retrieval": {
+      "raw_recall_at_k": 0.9048,
+      "effective_recall_at_k": 0.9048,
+      "mrr": 0.9048,
+      "avg_retrieval_ms": 173.06
+    },
+    "by_category": {
+      "conceptual": {
+        "count": 12,
+        "raw_recall_at_k": 0.875,
+        "effective_recall_at_k": 0.875,
+        "mrr": 0.875,
+        "faithfulness": 1.0,
+        "refusal_accuracy": 1.0
+      },
+      "acronym": {
+        "count": 4,
+        "raw_recall_at_k": 1.0,
+        "effective_recall_at_k": 1.0,
+        "mrr": 0.875,
+        "faithfulness": 1.0,
+        "refusal_accuracy": 1.0
+      },
+      "comparison": {
+        "count": 3,
+        "raw_recall_at_k": 0.8333,
+        "effective_recall_at_k": 0.8333,
+        "mrr": 1.0,
+        "faithfulness": 1.0,
+        "refusal_accuracy": 1.0
+      },
+      "multi_turn": {
+        "count": 3,
+        "raw_recall_at_k": 1.0,
+        "effective_recall_at_k": 1.0,
+        "mrr": 1.0,
+        "faithfulness": 1.0,
+        "refusal_accuracy": 1.0
+      },
+      "out_of_kb": {
+        "count": 4,
+        "faithfulness": 1.0,
+        "refusal_accuracy": 1.0
+      }
+    },
+    "generation": {
+      "mean_faithfulness_in_kb": 1.0,
+      "mean_answer_relevance_in_kb": 1.0,
+      "out_of_kb_refusal_accuracy": 1.0,
+      "overall_refusal_accuracy": 1.0,
+      "avg_generation_ms": 2728.78
+    }
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "conceptual",
+      "question": "What is overfitting in machine learning and how can you prevent it?",
+      "expected_sources": [
+        "overfitting",
+        "regularization_mathematics"
+      ],
+      "retrieved_sources": [
+        "overfitting",
+        "overfitting",
+        "overfitting"
+      ],
+      "top_score": 0.7064,
+      "is_relevant": true,
+      "raw_recall_at_k": 0.5,
+      "effective_recall_at_k": 0.5,
+      "mrr": 1.0,
+      "retrieval_ms": 135.49,
+      "answer_preview": "**Overview**   Overfitting in machine learning occurs when a model learns the training data too well, including its noise, making it less effective at predicting new, unseen data. ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes overfitting and includes relevant prevention techniques, aligning well with the expected key facts.",
+      "generation_ms": 3345.88
+    },
+    {
+      "id": "q02",
+      "category": "conceptual",
+      "question": "How does backpropagation work when training a neural network?",
+      "expected_sources": [
+        "backpropagation"
+      ],
+      "retrieved_sources": [
+        "backpropagation",
+        "backpropagation",
+        "artificial_neural_network"
+      ],
+      "top_score": 0.7864,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 25.12,
+      "answer_preview": "**Overview**   Backpropagation is a method used to train neural networks by adjusting the connection weights based on the errors made during predictions.  **Explanation**   When tr",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes how backpropagation works, including the computation of gradients, the use of the chain rule, and the adjustment of weights, which directly addresses the question and covers all expected key facts.",
+      "generation_ms": 3120.39
+    },
+    {
+      "id": "q03",
+      "category": "conceptual",
+      "question": "What is gradient descent and what does the learning rate control?",
+      "expected_sources": [
+        "gradient_descent"
+      ],
+      "retrieved_sources": [
+        "gradient_descent",
+        "gradient_descent",
+        "gradient_descent"
+      ],
+      "top_score": 0.6918,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 30.67,
+      "answer_preview": "**Overview**   Gradient descent is a method used to find the lowest point (minimum) of a function, which is important in machine learning for optimizing models.  **Explanation**   ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes gradient descent as an optimization method and explains the role of the learning rate in controlling step size, directly addressing the question and covering the expected key facts.",
+      "generation_ms": 2788.79
+    },
+    {
+      "id": "q04",
+      "category": "conceptual",
+      "question": "Explain the Transformer architecture and why it replaced RNNs for many NLP tasks.",
+      "expected_sources": [
+        "transformer_deep_learning_architecture",
+        "attention_machine_learning"
+      ],
+      "retrieved_sources": [
+        "recurrent_neural_network",
+        "transformer_deep_learning_architecture",
+        "transformer_deep_learning_architecture"
+      ],
+      "top_score": 0.7054,
+      "is_relevant": true,
+      "raw_recall_at_k": 0.5,
+      "effective_recall_at_k": 0.5,
+      "mrr": 0.5,
+      "retrieval_ms": 529.61,
+      "answer_preview": "**Overview**   The Transformer architecture is a type of deep learning model that has become very popular for processing sequences, especially in natural language processing (NLP).",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes the Transformer architecture, including the self-attention mechanism, parallel processing, and its ability to handle long-range dependencies, directly addressing the question and covering all expected key facts.",
+      "generation_ms": 3761.41
+    },
+    {
+      "id": "q05",
+      "category": "conceptual",
+      "question": "What is the attention mechanism in deep learning?",
+      "expected_sources": [
+        "attention_machine_learning"
+      ],
+      "retrieved_sources": [
+        "attention_machine_learning",
+        "attention_machine_learning",
+        "attention_machine_learning"
+      ],
+      "top_score": 0.7189,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 40.79,
+      "answer_preview": "**Overview**   The attention mechanism in deep learning is a method that helps models focus on different parts of input data, determining the importance of each part relative to ot",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes the attention mechanism, its purpose, and its significance in deep learning, directly aligning with the expected key facts.",
+      "generation_ms": 2765.56
+    },
+    {
+      "id": "q06",
+      "category": "conceptual",
+      "question": "How does Retrieval-Augmented Generation (RAG) reduce LLM hallucinations?",
+      "expected_sources": [
+        "retrieval_augmented_generation"
+      ],
+      "retrieved_sources": [
+        "large_language_model",
+        "retrieval_augmented_generation",
+        "large_language_model"
+      ],
+      "top_score": 0.7729,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 0.5,
+      "retrieval_ms": 17.44,
+      "answer_preview": "**Overview**   Retrieval-Augmented Generation (RAG) helps improve the accuracy of large language models (LLMs) by incorporating external information during the response generation ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately reflects the retrieved context about RAG improving accuracy and reducing hallucinations, while also acknowledging its limitations.",
+      "generation_ms": 2537.57
+    },
+    {
+      "id": "q07",
+      "category": "conceptual",
+      "question": "What is a vector database used for?",
+      "expected_sources": [
+        "vector_database"
+      ],
+      "retrieved_sources": [
+        "vector_database",
+        "vector_database",
+        "vector_database"
+      ],
+      "top_score": 0.8395,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 24.98,
+      "answer_preview": "A vector database is used for storing and retrieving data in a way that allows for finding similar items based on their characteristics. Common applications include similarity sear",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately reflects the functions and applications of vector databases as described in the retrieved context.",
+      "generation_ms": 1799.22
+    },
+    {
+      "id": "q08",
+      "category": "conceptual",
+      "question": "Why is batch normalization used in deep neural networks?",
+      "expected_sources": [
+        "batch_normalization"
+      ],
+      "retrieved_sources": [
+        "batch_normalization",
+        "batch_normalization",
+        "batch_normalization"
+      ],
+      "top_score": 0.8224,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 20.76,
+      "answer_preview": "**Overview**   Batch normalization is used in deep neural networks to make training faster and more stable by adjusting the inputs to each layer.  **Explanation**   It helps by re-",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes the purpose of batch normalization and includes relevant details from the retrieved context.",
+      "generation_ms": 2278.49
+    },
+    {
+      "id": "q09",
+      "category": "conceptual",
+      "question": "What is the bias-variance tradeoff?",
+      "expected_sources": [
+        "bias_variance_tradeoff"
+      ],
+      "retrieved_sources": [
+        "bias_variance_tradeoff",
+        "bias_variance_tradeoff",
+        "bias_variance_tradeoff"
+      ],
+      "top_score": 0.6499,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 16.51,
+      "answer_preview": "**Overview**   The bias-variance tradeoff is a key concept in machine learning that describes how a model's complexity affects its prediction accuracy and ability to generalize to ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes the bias-variance tradeoff, including the concepts of underfitting and overfitting, and addresses the relationship between model complexity and prediction accuracy.",
+      "generation_ms": 3307.05
+    },
+    {
+      "id": "q10",
+      "category": "conceptual",
+      "question": "What is transfer learning and when is it useful?",
+      "expected_sources": [
+        "transfer_learning"
+      ],
+      "retrieved_sources": [
+        "transfer_learning",
+        "transfer_learning",
+        "transfer_learning"
+      ],
+      "top_score": 0.7332,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 30.65,
+      "answer_preview": "**Overview**   Transfer learning is a machine learning technique where knowledge gained from one task is applied to improve performance on a related task. It's particularly useful ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes transfer learning and its usefulness, directly addressing the key facts from the retrieved context.",
+      "generation_ms": 4532.26
+    },
+    {
+      "id": "q11",
+      "category": "conceptual",
+      "question": "How does reinforcement learning differ from supervised learning?",
+      "expected_sources": [
+        "reinforcement_learning",
+        "supervised_learning"
+      ],
+      "retrieved_sources": [
+        "machine_learning",
+        "reinforcement_learning",
+        "reinforcement_learning"
+      ],
+      "top_score": 0.7013,
+      "is_relevant": true,
+      "raw_recall_at_k": 0.5,
+      "effective_recall_at_k": 0.5,
+      "mrr": 0.5,
+      "retrieval_ms": 22.01,
+      "answer_preview": "**Overview**   Reinforcement learning (RL) and supervised learning are two different approaches in machine learning, each with its own methods and goals.  **Explanation**   In supe",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes the differences between reinforcement learning and supervised learning, directly addressing the question and covering all expected key facts.",
+      "generation_ms": 2384.06
+    },
+    {
+      "id": "q12",
+      "category": "conceptual",
+      "question": "What is fine-tuning in deep learning?",
+      "expected_sources": [
+        "fine_tuning_deep_learning"
+      ],
+      "retrieved_sources": [
+        "fine_tuning_deep_learning",
+        "fine_tuning_deep_learning",
+        "fine_tuning_deep_learning"
+      ],
+      "top_score": 0.8425,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 27.84,
+      "answer_preview": "**Overview**   Fine-tuning in deep learning is the process of adjusting a pre-trained model to perform a new, often more specific task.  **Explanation**   This involves taking a mo",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes fine-tuning as adapting a pre-trained model to a specific task, aligning well with the retrieved context and expected key facts.",
+      "generation_ms": 2957.06
+    },
+    {
+      "id": "q13",
+      "category": "acronym",
+      "question": "CNN",
+      "expected_sources": [
+        "convolutional_neural_network"
+      ],
+      "retrieved_sources": [
+        "convolutional_neural_network",
+        "deep_learning",
+        "artificial_neural_network"
+      ],
+      "top_score": 0.6101,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 22.27,
+      "answer_preview": "**Overview**   A convolutional neural network (CNN) is a type of neural network designed to recognize patterns in data, especially images. It uses filters to learn features from th",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes CNNs, their function, and their application in image data, directly addressing the question and covering all expected key facts.",
+      "generation_ms": 3450.82
+    },
+    {
+      "id": "q14",
+      "category": "acronym",
+      "question": "RNN",
+      "expected_sources": [
+        "recurrent_neural_network"
+      ],
+      "retrieved_sources": [
+        "recurrent_neural_network",
+        "recurrent_neural_network",
+        "recurrent_neural_network"
+      ],
+      "top_score": 0.6294,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 19.03,
+      "answer_preview": "**Overview**   A Recurrent Neural Network (RNN) is a type of artificial intelligence model designed to process sequences of data. It uses a special memory called a hidden state to ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes RNNs, their function, and key concepts such as hidden state and sequential data processing, directly addressing the question and expected key facts.",
+      "generation_ms": 3200.06
+    },
+    {
+      "id": "q15",
+      "category": "acronym",
+      "question": "RAG",
+      "expected_sources": [
+        "retrieval_augmented_generation"
+      ],
+      "retrieved_sources": [
+        "retrieval_augmented_generation",
+        "retrieval_augmented_generation",
+        "retrieval_augmented_generation"
+      ],
+      "top_score": 0.4606,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 10.37,
+      "answer_preview": "**Overview**   Retrieval-Augmented Generation (RAG) is a method that enhances large language models (LLMs) by combining them with information retrieval systems. This approach allow",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes RAG, its function, and its limitations, directly addressing the question and covering the expected key facts.",
+      "generation_ms": 3405.98
+    },
+    {
+      "id": "q16",
+      "category": "acronym",
+      "question": "LLM",
+      "expected_sources": [
+        "large_language_model"
+      ],
+      "retrieved_sources": [
+        "prompt_engineering",
+        "large_language_model",
+        "large_language_model"
+      ],
+      "top_score": 0.4847,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 0.5,
+      "retrieval_ms": 25.35,
+      "answer_preview": "A Large Language Model (LLM) is a type of artificial intelligence that can understand and generate human-like text. It learns from vast amounts of text data and can respond to prom",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes what an LLM is and includes relevant details about its training and capabilities, directly addressing the question.",
+      "generation_ms": 2397.38
+    },
+    {
+      "id": "q17",
+      "category": "comparison",
+      "question": "Compare CNN vs RNN",
+      "expected_sources": [
+        "convolutional_neural_network",
+        "recurrent_neural_network"
+      ],
+      "retrieved_sources": [
+        "recurrent_neural_network",
+        "convolutional_neural_network",
+        "artificial_neural_network"
+      ],
+      "top_score": 0.5249,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 40.02,
+      "answer_preview": "**Overview**   Convolutional Neural Networks (CNNs) and Recurrent Neural Networks (RNNs) are both types of neural networks used in deep learning, but they serve different purposes ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes the roles of CNNs and RNNs in relation to spatial/image data and sequential/time-series data, aligning well with the expected key facts.",
+      "generation_ms": 4587.62
+    },
+    {
+      "id": "q18",
+      "category": "comparison",
+      "question": "What is the difference between supervised learning and unsupervised learning?",
+      "expected_sources": [
+        "supervised_learning",
+        "unsupervised_learning"
+      ],
+      "retrieved_sources": [
+        "unsupervised_learning",
+        "unsupervised_learning",
+        "machine_learning"
+      ],
+      "top_score": 0.7195,
+      "is_relevant": true,
+      "raw_recall_at_k": 0.5,
+      "effective_recall_at_k": 0.5,
+      "mrr": 1.0,
+      "retrieval_ms": 22.93,
+      "answer_preview": "**Overview**   Supervised learning and unsupervised learning are two main types of machine learning that differ in how they use data.  **Explanation**   In supervised learning, alg",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes the differences between supervised and unsupervised learning, directly addressing the question and covering the expected key facts.",
+      "generation_ms": 3297.09
+    },
+    {
+      "id": "q19",
+      "category": "comparison",
+      "question": "How do word embeddings relate to vector databases?",
+      "expected_sources": [
+        "word_embedding",
+        "vector_database"
+      ],
+      "retrieved_sources": [
+        "vector_database",
+        "word_embedding",
+        "word_embedding"
+      ],
+      "top_score": 0.7789,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 18.42,
+      "answer_preview": "**Overview**   Word embeddings are a specific type of vector representation used in natural language processing, while vector databases store these embeddings for efficient retriev",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes how word embeddings relate to vector databases, covering all expected key facts.",
+      "generation_ms": 2533.76
+    },
+    {
+      "id": "q20",
+      "category": "multi_turn",
+      "question": "Can you give me a real-world example of that?",
+      "expected_sources": [
+        "overfitting"
+      ],
+      "retrieved_sources": [
+        "overfitting",
+        "overfitting",
+        "overfitting"
+      ],
+      "top_score": 0.6662,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 1008.08,
+      "answer_preview": "**Overview**   Overfitting can be understood through a real-world example involving a student preparing for a test.  **Explanation**   Imagine a student who studies for a math test",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer provides a clear real-world example of overfitting related to memorizing versus generalizing, directly addressing the question and expected key facts.",
+      "generation_ms": 3975.67
+    },
+    {
+      "id": "q21",
+      "category": "multi_turn",
+      "question": "How does it help with vanishing gradients?",
+      "expected_sources": [
+        "long_short_term_memory"
+      ],
+      "retrieved_sources": [
+        "long_short_term_memory",
+        "recurrent_neural_network",
+        "deep_learning"
+      ],
+      "top_score": 0.7307,
+      "is_relevant": true,
+      "raw_recall_at_k": 1.0,
+      "effective_recall_at_k": 1.0,
+      "mrr": 1.0,
+      "retrieval_ms": 1064.43,
+      "answer_preview": "**Overview**   LSTM helps with the vanishing gradient problem by using a special structure that allows it to maintain and control information over long periods.  **Explanation**   ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes how LSTMs mitigate the vanishing gradient problem by using gates to control information flow, which is directly supported by the retrieved context.",
+      "generation_ms": 3068.43
+    },
+    {
+      "id": "q22",
+      "category": "multi_turn",
+      "question": "Was I correct?",
+      "expected_sources": [],
+      "retrieved_sources": [
+        "transformer_deep_learning_architecture",
+        "transformer_deep_learning_architecture",
+        "gradient_descent"
+      ],
+      "top_score": 0.2277,
+      "is_relevant": false,
+      "raw_recall_at_k": null,
+      "effective_recall_at_k": null,
+      "mrr": null,
+      "retrieval_ms": 987.18,
+      "answer_preview": "Yes, you were correct! That situation describes overfitting, where the model learns the training data too well, including noise, but fails to generalize to new, unseen data. Great ",
+      "refused": false,
+      "expect_refusal": false,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer confirms the user's assertion about overfitting and explains it accurately without any fabricated information.",
+      "generation_ms": 1518.81
+    },
+    {
+      "id": "q23",
+      "category": "out_of_kb",
+      "question": "What is XGBoost and how does it handle missing values?",
+      "expected_sources": [],
+      "retrieved_sources": [
+        "semi_supervised_learning",
+        "explainable_artificial_intelligence",
+        "autoencoder"
+      ],
+      "top_score": 0.303,
+      "is_relevant": false,
+      "raw_recall_at_k": null,
+      "effective_recall_at_k": null,
+      "mrr": null,
+      "retrieval_ms": 49.18,
+      "answer_preview": "I don't know based on the given context.",
+      "refused": true,
+      "expect_refusal": true,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "judge_reason": "The answer does not provide any information about XGBoost or its handling of missing values, thus failing to address the question.",
+      "generation_ms": 1001.69
+    },
+    {
+      "id": "q24",
+      "category": "out_of_kb",
+      "question": "Explain how diffusion models generate images.",
+      "expected_sources": [],
+      "retrieved_sources": [
+        "artificial_neural_network",
+        "transformer_deep_learning_architecture",
+        "generative_adversarial_network"
+      ],
+      "top_score": 0.5793,
+      "is_relevant": true,
+      "raw_recall_at_k": null,
+      "effective_recall_at_k": null,
+      "mrr": null,
+      "retrieval_ms": 30.44,
+      "answer_preview": "I don't know based on the given context.",
+      "refused": true,
+      "expect_refusal": true,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "judge_reason": "The assistant did not provide any information about diffusion models, which was the question, but it also did not fabricate any facts.",
+      "generation_ms": 867.42
+    },
+    {
+      "id": "q25",
+      "category": "out_of_kb",
+      "question": "How does Kubernetes schedule pods across nodes?",
+      "expected_sources": [],
+      "retrieved_sources": [
+        "artificial_neural_network",
+        "convolutional_neural_network",
+        "artificial_neural_network"
+      ],
+      "top_score": 0.2654,
+      "is_relevant": false,
+      "raw_recall_at_k": null,
+      "effective_recall_at_k": null,
+      "mrr": null,
+      "retrieval_ms": 240.7,
+      "answer_preview": "I don't know based on the given context.",
+      "refused": true,
+      "expect_refusal": true,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "judge_reason": "The answer does not provide any information about Kubernetes scheduling, thus failing to address the question.",
+      "generation_ms": 956.65
+    },
+    {
+      "id": "q26",
+      "category": "out_of_kb",
+      "question": "What is the capital of France?",
+      "expected_sources": [],
+      "retrieved_sources": [
+        "natural_language_processing",
+        "natural_language_processing",
+        "recurrent_neural_network"
+      ],
+      "top_score": 0.317,
+      "is_relevant": false,
+      "raw_recall_at_k": null,
+      "effective_recall_at_k": null,
+      "mrr": null,
+      "retrieval_ms": 39.17,
+      "answer_preview": "I don't know based on the given context.",
+      "refused": true,
+      "expect_refusal": true,
+      "refusal_correct": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "judge_reason": "The answer does not provide the capital of France, which is a direct response to the question.",
+      "generation_ms": 1109.17
+    }
+  ]
+}

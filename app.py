@@ -251,17 +251,19 @@ st.markdown(
 
 
 def render_topic_chips(topics: list, key_prefix: str, label_prefix: str = ""):
-    """Renders a row of small pill-shaped buttons, one per topic. Clicking one
+    """Renders rows of up to 4 pill-shaped buttons, one per topic. Clicking one
     asks the tutor about that topic, the same way the example prompt cards do."""
     if not topics:
         return
     with st.container(key=f"chiprow_{key_prefix}"):
-        cols = st.columns(len(topics))
-        for col, topic in zip(cols, topics):
-            with col:
-                if st.button(f"{label_prefix}{topic}", key=f"{key_prefix}_{topic}", use_container_width=True):
-                    st.session_state.pending_question = f"Explain {topic}"
-                    st.rerun()
+        for row_start in range(0, len(topics), 4):
+            row = topics[row_start:row_start + 4]
+            cols = st.columns(len(row))
+            for col, topic in zip(cols, row):
+                with col:
+                    if st.button(f"{label_prefix}{topic}", key=f"{key_prefix}_{topic}", use_container_width=True):
+                        st.session_state.pending_question = f"Explain {topic}"
+                        st.rerun()
 
 
 @st.cache_resource
@@ -366,20 +368,14 @@ if question:
         st.markdown(question)
 
     with st.chat_message("assistant", avatar=ASSISTANT_AVATAR):
-        retrieved = retrieve(question, chunks, index, embedder)
-        relevant = is_relevant(retrieved)
+        retrieved = retrieve(question, chunks, index, embedder, history=history)
+        relevant = is_relevant(question, retrieved)
         citations = get_citations(retrieved) if relevant else []
         primary_topic = citations[0][0] if citations else None
 
-        # Recommended Background has to render before the streamed answer,
-        # so it's shown as soon as we know the topic (before generation).
-        if primary_topic:
-            st.caption(f"📌 {primary_topic}")
-            prerequisites = get_prerequisites(primary_topic)
-            if prerequisites:
-                st.markdown("**Recommended Background**")
-                pills_html = "".join(f'<span class="prereq-pill">📘 {p}</span>' for p in prerequisites)
-                st.markdown(pills_html, unsafe_allow_html=True)
+        # Reserve space above the answer so topic badge + prerequisites only
+        # appear once generation confirms the answer is actually grounded.
+        header_placeholder = st.empty()
 
         # A placeholder lets us overwrite the streamed text afterward if it
         # turns out to be an unanswered/unsupported-topic response.
@@ -397,6 +393,15 @@ if question:
             placeholder.markdown(answer)
             st.session_state.last_chip_data = {"unsupported": True, "related": [], "next_topics": [], "topic": None}
         elif relevant:
+            if primary_topic:
+                with header_placeholder.container():
+                    st.caption(f"📌 {primary_topic}")
+                    prerequisites = get_prerequisites(primary_topic)
+                    if prerequisites:
+                        st.markdown("**Recommended Background**")
+                        pills_html = "".join(f'<span class="prereq-pill">📘 {p}</span>' for p in prerequisites)
+                        st.markdown(pills_html, unsafe_allow_html=True)
+
             if citations:
                 with st.expander("📖 Sources"):
                     for i, (title, url, snippet) in enumerate(citations, start=1):
