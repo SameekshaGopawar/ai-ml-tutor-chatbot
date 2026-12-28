@@ -34,7 +34,9 @@ SOURCE_TITLES = {slugify(title): title for title in TOPICS}
 def wikipedia_url(title: str) -> str:
     return "https://en.wikipedia.org/wiki/" + title.replace(" ", "_")
 
-TOP_K = 3
+TOP_K = 4
+RETRIEVAL_CANDIDATES = 10
+MAX_CHUNKS_PER_SOURCE = 2
 
 # Below this similarity score, retrieved chunks are treated as unrelated noise
 # rather than real context -- short conversational replies like "yes" or
@@ -150,11 +152,29 @@ def retrieve(
     # FAISS expects a 2D array of queries (even for just one) and float32 dtype.
     query_vec = embedder.encode(search_query, normalize_embeddings=True).astype("float32").reshape(1, -1)
 
-    # search() returns two arrays: similarity scores and the matching indices,
-    # each shaped (num_queries, k). We only sent 1 query, so we take row [0].
-    scores, indices = index.search(query_vec, k)
+    # Fetch a wider candidate pool from FAISS, then apply a per-source cap so
+    # multi-topic / comparison queries aren't dominated by a single article.
+    pool_k = min(max(k * 3, RETRIEVAL_CANDIDATES), len(chunks))
+    scores, indices = index.search(query_vec, pool_k)
+    candidates = [(chunks[i], float(score)) for i, score in zip(indices[0], scores[0])]
 
-    return [(chunks[i], float(score)) for i, score in zip(indices[0], scores[0])]
+    selected = []
+    overflow = []
+    source_counts: dict[str, int] = {}
+    for chunk, score in candidates:
+        src = chunk["source"]
+        if source_counts.get(src, 0) < MAX_CHUNKS_PER_SOURCE:
+            selected.append((chunk, score))
+            source_counts[src] = source_counts.get(src, 0) + 1
+            if len(selected) == k:
+                break
+        else:
+            overflow.append((chunk, score))
+
+    if len(selected) < k:
+        selected.extend(overflow[: k - len(selected)])
+
+    return selected
 
 
 def is_relevant(query: str, retrieved: list) -> bool:
@@ -237,11 +257,12 @@ def generate_answer_stream(query: str, retrieved: list, history: list | None = N
 
 
 def make_snippet(text: str, max_length: int = 150) -> str:
-    """Shortens a chunk's text to a short preview, cutting at the last whole
-    word within max_length rather than slicing mid-word."""
-    if len(text) <= max_length:
-        return text
-    return text[:max_length].rsplit(" ", 1)[0] + "..."
+    """Shortens a chunk's text to a short preview, stripping any contextual
+    header prefix and cutting at the last whole word within max_length."""
+    clean = re.sub(r"^\[Topic:[^\]]+\]\n?", "", text).strip()
+    if len(clean) <= max_length:
+        return clean
+    return clean[:max_length].rsplit(" ", 1)[0] + "..."
 
 
 def get_citations(retrieved: list) -> list:

@@ -1,28 +1,28 @@
 {
   "summary": {
     "total_cases": 26,
-    "top_k": 3,
+    "top_k": 4,
     "relevance_threshold": 0.4,
     "retrieval": {
       "raw_recall_at_k": 0.9048,
       "effective_recall_at_k": 0.9048,
-      "mrr": 0.9048,
-      "avg_retrieval_ms": 173.06
+      "mrr": 1.0,
+      "avg_retrieval_ms": 151.66
     },
     "by_category": {
       "conceptual": {
         "count": 12,
         "raw_recall_at_k": 0.875,
         "effective_recall_at_k": 0.875,
-        "mrr": 0.875,
-        "faithfulness": 1.0,
+        "mrr": 1.0,
+        "faithfulness": 0.9833,
         "refusal_accuracy": 1.0
       },
       "acronym": {
         "count": 4,
         "raw_recall_at_k": 1.0,
         "effective_recall_at_k": 1.0,
-        "mrr": 0.875,
+        "mrr": 1.0,
         "faithfulness": 1.0,
         "refusal_accuracy": 1.0
       },
@@ -45,15 +45,15 @@
       "out_of_kb": {
         "count": 4,
         "faithfulness": 1.0,
-        "refusal_accuracy": 1.0
+        "refusal_accuracy": 0.75
       }
     },
     "generation": {
-      "mean_faithfulness_in_kb": 1.0,
-      "mean_answer_relevance_in_kb": 1.0,
-      "out_of_kb_refusal_accuracy": 1.0,
-      "overall_refusal_accuracy": 1.0,
-      "avg_generation_ms": 2728.78
+      "mean_faithfulness_in_kb": 0.9909,
+      "mean_answer_relevance_in_kb": 0.9955,
+      "out_of_kb_refusal_accuracy": 0.75,
+      "overall_refusal_accuracy": 0.9615,
+      "avg_generation_ms": 2786.15
     }
   },
   "results": [
@@ -68,22 +68,23 @@
       "retrieved_sources": [
         "overfitting",
         "overfitting",
-        "overfitting"
+        "machine_learning",
+        "machine_learning"
       ],
-      "top_score": 0.7064,
+      "top_score": 0.744,
       "is_relevant": true,
       "raw_recall_at_k": 0.5,
       "effective_recall_at_k": 0.5,
       "mrr": 1.0,
-      "retrieval_ms": 135.49,
-      "answer_preview": "**Overview**   Overfitting in machine learning occurs when a model learns the training data too well, including its noise, making it less effective at predicting new, unseen data. ",
+      "retrieval_ms": 81.13,
+      "answer_preview": "**Overview**   Overfitting in machine learning happens when a model learns the training data too well, including its noise and details, rather than generalizing from it. This leads",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "judge_reason": "The answer accurately describes overfitting and includes relevant prevention techniques, aligning well with the expected key facts.",
-      "generation_ms": 3345.88
+      "generation_ms": 5110.87
     },
     {
       "id": "q02",
@@ -95,22 +96,23 @@
       "retrieved_sources": [
         "backpropagation",
         "backpropagation",
-        "artificial_neural_network"
+        "artificial_neural_network",
+        "backpropagation"
       ],
-      "top_score": 0.7864,
+      "top_score": 0.776,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 25.12,
-      "answer_preview": "**Overview**   Backpropagation is a method used to train neural networks by adjusting the connection weights based on the errors made during predictions.  **Explanation**   When tr",
+      "retrieval_ms": 55.11,
+      "answer_preview": "**Overview**   Backpropagation is a method used to train neural networks by adjusting the connection weights based on errors made during learning.  **Explanation**   When training ",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes how backpropagation works, including the computation of gradients, the use of the chain rule, and the adjustment of weights, which directly addresses the question and covers all expected key facts.",
-      "generation_ms": 3120.39
+      "judge_reason": "The answer accurately describes how backpropagation works, including the computation of gradients, the use of the chain rule, and the process of updating weights, which aligns with the expected key facts.",
+      "generation_ms": 3645.48
     },
     {
       "id": "q03",
@@ -122,22 +124,23 @@
       "retrieved_sources": [
         "gradient_descent",
         "gradient_descent",
-        "gradient_descent"
+        "backpropagation",
+        "backpropagation"
       ],
-      "top_score": 0.6918,
+      "top_score": 0.6624,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 30.67,
-      "answer_preview": "**Overview**   Gradient descent is a method used to find the lowest point (minimum) of a function, which is important in machine learning for optimizing models.  **Explanation**   ",
+      "retrieval_ms": 41.2,
+      "answer_preview": "**Overview**   Gradient descent is a method used to find the lowest point (minimum) of a function by iteratively moving in the direction that decreases the function's value the fas",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes gradient descent as an optimization method and explains the role of the learning rate in controlling step size, directly addressing the question and covering the expected key facts.",
-      "generation_ms": 2788.79
+      "judge_reason": "The answer accurately describes gradient descent as an iterative optimization algorithm that minimizes a function and explains the role of the learning rate in controlling step size, directly addressing the question and expected key facts.",
+      "generation_ms": 2670.78
     },
     {
       "id": "q04",
@@ -148,24 +151,25 @@
         "attention_machine_learning"
       ],
       "retrieved_sources": [
-        "recurrent_neural_network",
         "transformer_deep_learning_architecture",
-        "transformer_deep_learning_architecture"
+        "transformer_deep_learning_architecture",
+        "recurrent_neural_network",
+        "recurrent_neural_network"
       ],
-      "top_score": 0.7054,
+      "top_score": 0.6883,
       "is_relevant": true,
       "raw_recall_at_k": 0.5,
       "effective_recall_at_k": 0.5,
-      "mrr": 0.5,
-      "retrieval_ms": 529.61,
-      "answer_preview": "**Overview**   The Transformer architecture is a type of deep learning model that has become very popular for processing sequences, especially in natural language processing (NLP).",
+      "mrr": 1.0,
+      "retrieval_ms": 42.7,
+      "answer_preview": "**Overview**   The Transformer architecture, introduced in 2017, revolutionized how machines process sequences of data, especially in natural language processing (NLP). It replaced",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes the Transformer architecture, including the self-attention mechanism, parallel processing, and its ability to handle long-range dependencies, directly addressing the question and covering all expected key facts.",
-      "generation_ms": 3761.41
+      "judge_reason": "The answer accurately describes the Transformer architecture, including the self-attention mechanism, parallel processing, and handling of long-range dependencies, all of which are key facts from the retrieved context.",
+      "generation_ms": 3733.85
     },
     {
       "id": "q05",
@@ -177,22 +181,23 @@
       "retrieved_sources": [
         "attention_machine_learning",
         "attention_machine_learning",
-        "attention_machine_learning"
+        "transformer_deep_learning_architecture",
+        "transformer_deep_learning_architecture"
       ],
-      "top_score": 0.7189,
+      "top_score": 0.6924,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 40.79,
-      "answer_preview": "**Overview**   The attention mechanism in deep learning is a method that helps models focus on different parts of input data, determining the importance of each part relative to ot",
+      "retrieval_ms": 38.37,
+      "answer_preview": "**Overview**   The attention mechanism in deep learning helps a model focus on different parts of an input sequence based on their importance to each other.  **Explanation**   In s",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes the attention mechanism, its purpose, and its significance in deep learning, directly aligning with the expected key facts.",
-      "generation_ms": 2765.56
+      "judge_reason": "The answer accurately describes the attention mechanism, including the assignment of 'soft' weights and the importance of components in a sequence, directly aligning with the expected key facts.",
+      "generation_ms": 2559.51
     },
     {
       "id": "q06",
@@ -202,24 +207,25 @@
         "retrieval_augmented_generation"
       ],
       "retrieved_sources": [
+        "retrieval_augmented_generation",
         "large_language_model",
         "retrieval_augmented_generation",
         "large_language_model"
       ],
-      "top_score": 0.7729,
+      "top_score": 0.6438,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
-      "mrr": 0.5,
-      "retrieval_ms": 17.44,
-      "answer_preview": "**Overview**   Retrieval-Augmented Generation (RAG) helps improve the accuracy of large language models (LLMs) by incorporating external information during the response generation ",
+      "mrr": 1.0,
+      "retrieval_ms": 33.93,
+      "answer_preview": "**Overview**   Retrieval-Augmented Generation (RAG) helps improve the accuracy of large language models (LLMs) by incorporating relevant information from external sources before ge",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
-      "faithfulness": 1.0,
-      "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately reflects the retrieved context about RAG improving accuracy and reducing hallucinations, while also acknowledging its limitations.",
-      "generation_ms": 2537.57
+      "faithfulness": 0.8,
+      "answer_relevance": 0.9,
+      "judge_reason": "The answer accurately describes how RAG improves LLMs by incorporating external information, but it does not fully address the limitations mentioned in the context regarding hallucinations still occurring.",
+      "generation_ms": 3652.19
     },
     {
       "id": "q07",
@@ -231,22 +237,23 @@
       "retrieved_sources": [
         "vector_database",
         "vector_database",
-        "vector_database"
+        "retrieval_augmented_generation",
+        "retrieval_augmented_generation"
       ],
-      "top_score": 0.8395,
+      "top_score": 0.8151,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 24.98,
-      "answer_preview": "A vector database is used for storing and retrieving data in a way that allows for finding similar items based on their characteristics. Common applications include similarity sear",
+      "retrieval_ms": 44.6,
+      "answer_preview": "A vector database is used for various machine learning applications, including:  - **Similarity search**: Finding items that are similar to a given input. - **Semantic search**: Se",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately reflects the functions and applications of vector databases as described in the retrieved context.",
-      "generation_ms": 1799.22
+      "judge_reason": "The answer accurately reflects the uses of vector databases as outlined in the retrieved context, covering all expected key facts.",
+      "generation_ms": 2086.27
     },
     {
       "id": "q08",
@@ -258,22 +265,23 @@
       "retrieved_sources": [
         "batch_normalization",
         "batch_normalization",
+        "batch_normalization",
         "batch_normalization"
       ],
-      "top_score": 0.8224,
+      "top_score": 0.8099,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 20.76,
-      "answer_preview": "**Overview**   Batch normalization is used in deep neural networks to make training faster and more stable by adjusting the inputs to each layer.  **Explanation**   It helps by re-",
+      "retrieval_ms": 37.9,
+      "answer_preview": "**Overview**   Batch normalization is used in deep neural networks to make training faster and more stable.  **Explanation**   It adjusts the inputs to each layer by re-centering t",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes the purpose of batch normalization and includes relevant details from the retrieved context.",
-      "generation_ms": 2278.49
+      "judge_reason": "The answer accurately reflects the purpose of batch normalization as stated in the retrieved context, addressing both the stabilization and acceleration of training, and it covers the expected key facts.",
+      "generation_ms": 2291.88
     },
     {
       "id": "q09",
@@ -285,22 +293,23 @@
       "retrieved_sources": [
         "bias_variance_tradeoff",
         "bias_variance_tradeoff",
+        "bias_variance_tradeoff",
         "bias_variance_tradeoff"
       ],
-      "top_score": 0.6499,
+      "top_score": 0.785,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 16.51,
-      "answer_preview": "**Overview**   The bias-variance tradeoff is a key concept in machine learning that describes how a model's complexity affects its prediction accuracy and ability to generalize to ",
+      "retrieval_ms": 32.59,
+      "answer_preview": "**Overview**   The bias-variance tradeoff is a key concept in machine learning that helps us understand the sources of error in a model's predictions.  **Explanation**   - **Bias**",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes the bias-variance tradeoff, including the concepts of underfitting and overfitting, and addresses the relationship between model complexity and prediction accuracy.",
-      "generation_ms": 3307.05
+      "judge_reason": "The answer accurately describes the bias-variance tradeoff, including the concepts of underfitting and overfitting, and addresses the overall goal of minimizing prediction error.",
+      "generation_ms": 3227.81
     },
     {
       "id": "q10",
@@ -312,22 +321,23 @@
       "retrieved_sources": [
         "transfer_learning",
         "transfer_learning",
+        "fine_tuning_deep_learning",
         "transfer_learning"
       ],
-      "top_score": 0.7332,
+      "top_score": 0.7305,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 30.65,
-      "answer_preview": "**Overview**   Transfer learning is a machine learning technique where knowledge gained from one task is applied to improve performance on a related task. It's particularly useful ",
+      "retrieval_ms": 36.8,
+      "answer_preview": "**Overview**   Transfer learning is a technique in machine learning where knowledge gained from one task is applied to improve performance on a related task. This approach can sign",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes transfer learning and its usefulness, directly addressing the key facts from the retrieved context.",
-      "generation_ms": 4532.26
+      "judge_reason": "The answer accurately describes transfer learning and its usefulness, directly aligning with the expected key facts.",
+      "generation_ms": 2318.69
     },
     {
       "id": "q11",
@@ -338,24 +348,25 @@
         "supervised_learning"
       ],
       "retrieved_sources": [
+        "reinforcement_learning",
         "machine_learning",
         "reinforcement_learning",
-        "reinforcement_learning"
+        "machine_learning"
       ],
-      "top_score": 0.7013,
+      "top_score": 0.6757,
       "is_relevant": true,
       "raw_recall_at_k": 0.5,
       "effective_recall_at_k": 0.5,
-      "mrr": 0.5,
-      "retrieval_ms": 22.01,
-      "answer_preview": "**Overview**   Reinforcement learning (RL) and supervised learning are two different approaches in machine learning, each with its own methods and goals.  **Explanation**   In supe",
+      "mrr": 1.0,
+      "retrieval_ms": 45.1,
+      "answer_preview": "Reinforcement learning (RL) differs from supervised learning in how it learns from data. In supervised learning, the algorithm is given labeled examples (inputs with correct output",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes the differences between reinforcement learning and supervised learning, directly addressing the question and covering all expected key facts.",
-      "generation_ms": 2384.06
+      "judge_reason": "The answer accurately describes the differences between reinforcement learning and supervised learning, directly addressing the key facts about agent interaction with the environment and learning from rewards rather than labeled inputs.",
+      "generation_ms": 2399.56
     },
     {
       "id": "q12",
@@ -367,22 +378,23 @@
       "retrieved_sources": [
         "fine_tuning_deep_learning",
         "fine_tuning_deep_learning",
-        "fine_tuning_deep_learning"
+        "deep_learning",
+        "deep_learning"
       ],
-      "top_score": 0.8425,
+      "top_score": 0.8498,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 27.84,
-      "answer_preview": "**Overview**   Fine-tuning in deep learning is the process of adjusting a pre-trained model to perform a new, often more specific task.  **Explanation**   This involves taking a mo",
+      "retrieval_ms": 34.6,
+      "answer_preview": "**Overview**   Fine-tuning in deep learning is the process of adjusting a model that has already been trained on one task so it can perform a different, more specific task.  **Expl",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes fine-tuning as adapting a pre-trained model to a specific task, aligning well with the retrieved context and expected key facts.",
-      "generation_ms": 2957.06
+      "judge_reason": "The answer accurately describes fine-tuning as adapting a pre-trained model for a specific task, aligning well with the retrieved context and addressing the expected key facts.",
+      "generation_ms": 2832.12
     },
     {
       "id": "q13",
@@ -394,22 +406,23 @@
       "retrieved_sources": [
         "convolutional_neural_network",
         "deep_learning",
-        "artificial_neural_network"
+        "convolutional_neural_network",
+        "deep_learning"
       ],
-      "top_score": 0.6101,
+      "top_score": 0.5897,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 22.27,
-      "answer_preview": "**Overview**   A convolutional neural network (CNN) is a type of neural network designed to recognize patterns in data, especially images. It uses filters to learn features from th",
+      "retrieval_ms": 15.41,
+      "answer_preview": "**Overview**   A Convolutional Neural Network (CNN) is a type of deep learning model designed to recognize patterns in data, especially images. It uses filters to learn features fr",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes CNNs, their function, and their application in image data, directly addressing the question and covering all expected key facts.",
-      "generation_ms": 3450.82
+      "judge_reason": "The answer accurately describes CNNs, their function, and their application to image data, aligning well with the expected key facts.",
+      "generation_ms": 3540.7
     },
     {
       "id": "q14",
@@ -421,22 +434,23 @@
       "retrieved_sources": [
         "recurrent_neural_network",
         "recurrent_neural_network",
-        "recurrent_neural_network"
+        "deep_learning",
+        "deep_learning"
       ],
-      "top_score": 0.6294,
+      "top_score": 0.6113,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 19.03,
-      "answer_preview": "**Overview**   A Recurrent Neural Network (RNN) is a type of artificial intelligence model designed to process sequences of data. It uses a special memory called a hidden state to ",
+      "retrieval_ms": 30.9,
+      "answer_preview": "**Overview**   Recurrent Neural Networks (RNNs) are a type of artificial neural network designed to process sequences of data. They have a unique ability to remember information fr",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes RNNs, their function, and key concepts such as hidden state and sequential data processing, directly addressing the question and expected key facts.",
-      "generation_ms": 3200.06
+      "judge_reason": "The answer accurately describes RNNs, their function, and key concepts such as hidden state and sequential data, directly addressing the question and expected key facts.",
+      "generation_ms": 3251.91
     },
     {
       "id": "q15",
@@ -447,23 +461,24 @@
       ],
       "retrieved_sources": [
         "retrieval_augmented_generation",
+        "large_language_model",
         "retrieval_augmented_generation",
-        "retrieval_augmented_generation"
+        "vector_database"
       ],
-      "top_score": 0.4606,
+      "top_score": 0.4524,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 10.37,
-      "answer_preview": "**Overview**   Retrieval-Augmented Generation (RAG) is a method that enhances large language models (LLMs) by combining them with information retrieval systems. This approach allow",
+      "retrieval_ms": 17.8,
+      "answer_preview": "**Overview**   Retrieval-augmented generation (RAG) is a method that combines large language models (LLMs) with document retrieval systems to improve the quality of responses.  **E",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes RAG, its function, and its limitations, directly addressing the question and covering the expected key facts.",
-      "generation_ms": 3405.98
+      "judge_reason": "The answer accurately describes retrieval-augmented generation (RAG) and its components, directly addressing the question and covering the expected key facts.",
+      "generation_ms": 3565.64
     },
     {
       "id": "q16",
@@ -473,24 +488,25 @@
         "large_language_model"
       ],
       "retrieved_sources": [
+        "large_language_model",
         "prompt_engineering",
         "large_language_model",
-        "large_language_model"
+        "retrieval_augmented_generation"
       ],
-      "top_score": 0.4847,
+      "top_score": 0.4943,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
-      "mrr": 0.5,
-      "retrieval_ms": 25.35,
-      "answer_preview": "A Large Language Model (LLM) is a type of artificial intelligence that can understand and generate human-like text. It learns from vast amounts of text data and can respond to prom",
+      "mrr": 1.0,
+      "retrieval_ms": 36.6,
+      "answer_preview": "It seems like you're asking about LLMs, or large language models.   **Overview**   LLMs are advanced AI models designed to understand and generate human language. They are trained ",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes what an LLM is and includes relevant details about its training and capabilities, directly addressing the question.",
-      "generation_ms": 2397.38
+      "judge_reason": "The answer accurately describes LLMs as large language models trained on large text corpora and covers the expected key facts thoroughly.",
+      "generation_ms": 3035.18
     },
     {
       "id": "q17",
@@ -501,24 +517,25 @@
         "recurrent_neural_network"
       ],
       "retrieved_sources": [
-        "recurrent_neural_network",
         "convolutional_neural_network",
+        "convolutional_neural_network",
+        "recurrent_neural_network",
         "artificial_neural_network"
       ],
-      "top_score": 0.5249,
+      "top_score": 0.5133,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 40.02,
-      "answer_preview": "**Overview**   Convolutional Neural Networks (CNNs) and Recurrent Neural Networks (RNNs) are both types of neural networks used in deep learning, but they serve different purposes ",
+      "retrieval_ms": 33.13,
+      "answer_preview": "**Overview**   Convolutional Neural Networks (CNNs) and Recurrent Neural Networks (RNNs) are both types of neural networks used in machine learning, but they serve different purpos",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes the roles of CNNs and RNNs in relation to spatial/image data and sequential/time-series data, aligning well with the expected key facts.",
-      "generation_ms": 4587.62
+      "judge_reason": "The answer accurately describes the roles of CNNs and RNNs, aligning with the expected key facts about their applications in spatial/image data and sequential/time-series data.",
+      "generation_ms": 3041.49
     },
     {
       "id": "q18",
@@ -531,22 +548,23 @@
       "retrieved_sources": [
         "unsupervised_learning",
         "unsupervised_learning",
-        "machine_learning"
+        "machine_learning",
+        "semi_supervised_learning"
       ],
-      "top_score": 0.7195,
+      "top_score": 0.692,
       "is_relevant": true,
       "raw_recall_at_k": 0.5,
       "effective_recall_at_k": 0.5,
       "mrr": 1.0,
-      "retrieval_ms": 22.93,
+      "retrieval_ms": 30.08,
       "answer_preview": "**Overview**   Supervised learning and unsupervised learning are two main types of machine learning that differ in how they use data.  **Explanation**   In supervised learning, alg",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes the differences between supervised and unsupervised learning, directly addressing the question and covering the expected key facts.",
-      "generation_ms": 3297.09
+      "judge_reason": "The answer accurately describes the differences between supervised and unsupervised learning, directly referencing the key facts about labeled and unlabeled data.",
+      "generation_ms": 3022.83
     },
     {
       "id": "q19",
@@ -559,22 +577,23 @@
       "retrieved_sources": [
         "vector_database",
         "word_embedding",
-        "word_embedding"
+        "word_embedding",
+        "vector_database"
       ],
-      "top_score": 0.7789,
+      "top_score": 0.741,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 18.42,
-      "answer_preview": "**Overview**   Word embeddings are a specific type of vector representation used in natural language processing, while vector databases store these embeddings for efficient retriev",
+      "retrieval_ms": 43.3,
+      "answer_preview": "**Overview**   Word embeddings are a way to represent words as vectors in a high-dimensional space, capturing their meanings and relationships. Vector databases store these embeddi",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes how word embeddings relate to vector databases, covering all expected key facts.",
-      "generation_ms": 2533.76
+      "judge_reason": "The answer accurately describes how word embeddings map text to vectors and how vector databases store and search these vectors, directly addressing the question and covering the expected key facts.",
+      "generation_ms": 2641.29
     },
     {
       "id": "q20",
@@ -585,23 +604,24 @@
       ],
       "retrieved_sources": [
         "overfitting",
+        "machine_learning",
         "overfitting",
-        "overfitting"
+        "machine_learning"
       ],
-      "top_score": 0.6662,
+      "top_score": 0.6925,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 1008.08,
-      "answer_preview": "**Overview**   Overfitting can be understood through a real-world example involving a student preparing for a test.  **Explanation**   Imagine a student who studies for a math test",
+      "retrieval_ms": 1064.71,
+      "answer_preview": "**Overview**   Overfitting can be illustrated with a real-world example involving a student preparing for a test.  **Explanation**   Imagine a student who studies only past exam qu",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "judge_reason": "The answer provides a clear real-world example of overfitting related to memorizing versus generalizing, directly addressing the question and expected key facts.",
-      "generation_ms": 3975.67
+      "generation_ms": 3542.35
     },
     {
       "id": "q21",
@@ -613,22 +633,23 @@
       "retrieved_sources": [
         "long_short_term_memory",
         "recurrent_neural_network",
-        "deep_learning"
+        "long_short_term_memory",
+        "recurrent_neural_network"
       ],
-      "top_score": 0.7307,
+      "top_score": 0.7696,
       "is_relevant": true,
       "raw_recall_at_k": 1.0,
       "effective_recall_at_k": 1.0,
       "mrr": 1.0,
-      "retrieval_ms": 1064.43,
-      "answer_preview": "**Overview**   LSTM helps with the vanishing gradient problem by using a special structure that allows it to maintain and control information over long periods.  **Explanation**   ",
+      "retrieval_ms": 1158.99,
+      "answer_preview": "**Overview**   LSTM helps with vanishing gradients by using special structures called gates that control the flow of information.  **Explanation**   In traditional recurrent neural",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer accurately describes how LSTMs mitigate the vanishing gradient problem by using gates to control information flow, which is directly supported by the retrieved context.",
-      "generation_ms": 3068.43
+      "judge_reason": "The answer accurately describes how LSTMs use gates to manage information flow and prevent vanishing gradients, directly addressing the question and covering the expected key facts.",
+      "generation_ms": 2911.43
     },
     {
       "id": "q22",
@@ -638,22 +659,23 @@
       "retrieved_sources": [
         "transformer_deep_learning_architecture",
         "transformer_deep_learning_architecture",
-        "gradient_descent"
+        "generative_pre_trained_transformer",
+        "generative_pre_trained_transformer"
       ],
-      "top_score": 0.2277,
+      "top_score": 0.2164,
       "is_relevant": false,
       "raw_recall_at_k": null,
       "effective_recall_at_k": null,
       "mrr": null,
-      "retrieval_ms": 987.18,
+      "retrieval_ms": 888.59,
       "answer_preview": "Yes, you were correct! That situation describes overfitting, where the model learns the training data too well, including noise, but fails to generalize to new, unseen data. Great ",
       "refused": false,
       "expect_refusal": false,
       "refusal_correct": true,
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
-      "judge_reason": "The answer confirms the user's assertion about overfitting and explains it accurately without any fabricated information.",
-      "generation_ms": 1518.81
+      "judge_reason": "The answer confirms the user's assertion about overfitting and explains it accurately without any context provided.",
+      "generation_ms": 1343.83
     },
     {
       "id": "q23",
@@ -661,16 +683,17 @@
       "question": "What is XGBoost and how does it handle missing values?",
       "expected_sources": [],
       "retrieved_sources": [
-        "semi_supervised_learning",
-        "explainable_artificial_intelligence",
-        "autoencoder"
+        "overfitting",
+        "transformer_deep_learning_architecture",
+        "transformer_deep_learning_architecture",
+        "feature_engineering"
       ],
-      "top_score": 0.303,
+      "top_score": 0.2735,
       "is_relevant": false,
       "raw_recall_at_k": null,
       "effective_recall_at_k": null,
       "mrr": null,
-      "retrieval_ms": 49.18,
+      "retrieval_ms": 16.02,
       "answer_preview": "I don't know based on the given context.",
       "refused": true,
       "expect_refusal": true,
@@ -678,7 +701,7 @@
       "faithfulness": 1.0,
       "answer_relevance": 0.0,
       "judge_reason": "The answer does not provide any information about XGBoost or its handling of missing values, thus failing to address the question.",
-      "generation_ms": 1001.69
+      "generation_ms": 985.74
     },
     {
       "id": "q24",
@@ -688,22 +711,23 @@
       "retrieved_sources": [
         "artificial_neural_network",
         "transformer_deep_learning_architecture",
+        "deep_learning",
         "generative_adversarial_network"
       ],
-      "top_score": 0.5793,
+      "top_score": 0.5722,
       "is_relevant": true,
       "raw_recall_at_k": null,
       "effective_recall_at_k": null,
       "mrr": null,
-      "retrieval_ms": 30.44,
-      "answer_preview": "I don't know based on the given context.",
-      "refused": true,
+      "retrieval_ms": 21.85,
+      "answer_preview": "**Overview**   Diffusion models generate images by gradually transforming random noise into a coherent image through a series of steps.  **Explanation**   The process starts with a",
+      "refused": false,
       "expect_refusal": true,
-      "refusal_correct": true,
+      "refusal_correct": false,
       "faithfulness": 1.0,
-      "answer_relevance": 0.0,
-      "judge_reason": "The assistant did not provide any information about diffusion models, which was the question, but it also did not fabricate any facts.",
-      "generation_ms": 867.42
+      "answer_relevance": 1.0,
+      "judge_reason": "The answer accurately describes how diffusion models generate images, aligning well with the expected explanation and covering the key aspects of the process.",
+      "generation_ms": 2992.42
     },
     {
       "id": "q25",
@@ -711,16 +735,17 @@
       "question": "How does Kubernetes schedule pods across nodes?",
       "expected_sources": [],
       "retrieved_sources": [
+        "feature_engineering",
         "artificial_neural_network",
-        "convolutional_neural_network",
+        "machine_learning",
         "artificial_neural_network"
       ],
-      "top_score": 0.2654,
+      "top_score": 0.2436,
       "is_relevant": false,
       "raw_recall_at_k": null,
       "effective_recall_at_k": null,
       "mrr": null,
-      "retrieval_ms": 240.7,
+      "retrieval_ms": 44.51,
       "answer_preview": "I don't know based on the given context.",
       "refused": true,
       "expect_refusal": true,
@@ -728,7 +753,7 @@
       "faithfulness": 1.0,
       "answer_relevance": 0.0,
       "judge_reason": "The answer does not provide any information about Kubernetes scheduling, thus failing to address the question.",
-      "generation_ms": 956.65
+      "generation_ms": 944.57
     },
     {
       "id": "q26",
@@ -738,22 +763,23 @@
       "retrieved_sources": [
         "natural_language_processing",
         "natural_language_processing",
-        "recurrent_neural_network"
+        "recurrent_neural_network",
+        "explainable_artificial_intelligence"
       ],
-      "top_score": 0.317,
+      "top_score": 0.1993,
       "is_relevant": false,
       "raw_recall_at_k": null,
       "effective_recall_at_k": null,
       "mrr": null,
-      "retrieval_ms": 39.17,
+      "retrieval_ms": 17.15,
       "answer_preview": "I don't know based on the given context.",
       "refused": true,
       "expect_refusal": true,
       "refusal_correct": true,
       "faithfulness": 1.0,
-      "answer_relevance": 0.0,
-      "judge_reason": "The answer does not provide the capital of France, which is a direct response to the question.",
-      "generation_ms": 1109.17
+      "answer_relevance": 0.5,
+      "judge_reason": "The answer does not provide the capital of France, which is a factual claim, but it does not fabricate information.",
+      "generation_ms": 1091.5
     }
   ]
 }

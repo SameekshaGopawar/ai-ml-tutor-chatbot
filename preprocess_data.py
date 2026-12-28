@@ -12,8 +12,11 @@ import re
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from collect_data import TOPICS, slugify
+
 RAW_DIR = "data/raw"
 OUTPUT_PATH = "data/processed/chunks.jsonl"
+SOURCE_TITLES = {slugify(title): title for title in TOPICS}
 
 # Chunks shorter than this are almost always lone section headings left
 # stranded by the splitter (e.g. "History", "Applications") with no real
@@ -50,6 +53,31 @@ def clean_text(raw_text: str) -> str:
     return raw_text.strip()
 
 
+def extract_sections(raw_text: str) -> list[tuple[str, str]]:
+    """Splits a raw Wikipedia article into (section_title, section_body) pairs
+    after stripping trailing junk sections."""
+    junk_pattern = r"==\s*(" + "|".join(JUNK_SECTION_HEADINGS) + r")\s*==.*"
+    trimmed = re.split(junk_pattern, raw_text, maxsplit=1, flags=re.DOTALL)[0]
+
+    heading_pattern = re.compile(r"^(={2,})\s*(.+?)\s*\1\s*$", re.MULTILINE)
+    sections: list[tuple[str, str]] = []
+    current_section = "Overview"
+    last_pos = 0
+
+    for match in heading_pattern.finditer(trimmed):
+        body = re.sub(r"\n{3,}", "\n\n", trimmed[last_pos:match.start()]).strip()
+        if len(body) >= MIN_CHUNK_LENGTH:
+            sections.append((current_section, body))
+        current_section = match.group(2).strip()
+        last_pos = match.end()
+
+    tail = re.sub(r"\n{3,}", "\n\n", trimmed[last_pos:]).strip()
+    if len(tail) >= MIN_CHUNK_LENGTH:
+        sections.append((current_section, tail))
+
+    return sections
+
+
 def main():
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
 
@@ -66,21 +94,27 @@ def main():
 
     for filename in filenames:
         source = filename.removesuffix(".txt")
+        title = SOURCE_TITLES.get(source, source.replace("_", " ").title())
         with open(os.path.join(RAW_DIR, filename), "r", encoding="utf-8") as f:
             raw_text = f.read()
 
-        cleaned = clean_text(raw_text)
-        chunks = [c for c in splitter.split_text(cleaned) if len(c) >= MIN_CHUNK_LENGTH]
+        sections = extract_sections(raw_text)
+        chunk_idx = 0
+        for section_name, section_body in sections:
+            section_chunks = [c for c in splitter.split_text(section_body) if len(c) >= MIN_CHUNK_LENGTH]
+            for chunk_body in section_chunks:
+                contextual_text = f"[Topic: {title} | Section: {section_name}]\n{chunk_body}"
+                all_chunks.append({
+                    "id": f"{source}_{chunk_idx}",
+                    "source": source,
+                    "title": title,
+                    "section": section_name,
+                    "chunk_index": chunk_idx,
+                    "text": contextual_text,
+                })
+                chunk_idx += 1
 
-        for i, chunk_text in enumerate(chunks):
-            all_chunks.append({
-                "id": f"{source}_{i}",
-                "source": source,
-                "chunk_index": i,
-                "text": chunk_text,
-            })
-
-        print(f"  {filename}: {len(raw_text)} chars raw -> {len(cleaned)} chars cleaned -> {len(chunks)} chunks")
+        print(f"  {filename}: {len(raw_text)} chars raw -> {len(sections)} sections -> {chunk_idx} chunks")
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         for chunk in all_chunks:
