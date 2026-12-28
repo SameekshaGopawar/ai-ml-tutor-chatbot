@@ -96,6 +96,7 @@ def load_data():
 _CONVERSATIONAL_REPLIES = {
     "yes", "no", "ok", "okay", "yep", "nope", "sure", "thanks", "thank you",
     "continue", "next", "more", "go on", "try again", "another",
+    "hi", "hello", "hey", "bye", "goodbye", "good morning", "good evening",
 }
 _REFERENTIAL_PATTERN = re.compile(
     r"\b(it|its|this|that|they|them|those|these|such|above|previous)\b",
