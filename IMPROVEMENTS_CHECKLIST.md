@@ -1,7 +1,7 @@
 # RAG Chatbot Improvement Checklist
 
 > **Branch:** `rag-eval-p0-fixes` (kept separate from `master` until all items are complete)  
-> **Last Updated:** 2026-12-19
+> **Last Updated:** 2026-12-30
 
 ---
 
@@ -17,7 +17,7 @@
 - [x] **Contextual chunk headers** (`[Topic: <title> | Section: <section>]`) in `preprocess_data.py` + rebuild embeddings & FAISS index
 - [x] **Diversity-aware FAISS candidate selection** (`TOP_K = 4`, `RETRIEVAL_CANDIDATES = 10`, `MAX_CHUNKS_PER_SOURCE = 2`) for multi-topic comparisons (MRR: `0.9048` ? `1.000`)
 - [x] **Automated `pytest` suite (`tests/`)** with 38 unit tests for `is_relevant()`, `clean_text()`, `extract_sections()`, `get_citations()`, and KB topic-graph integrity
-- [ ] **Expand Knowledge Base** with top 10 missing Classical ML, Evaluation & GenAI topics (`collect_data.py` + `TOPIC_CATEGORIES` + `TOPIC_RELATIONSHIPS`)
+- [x] **Expand Knowledge Base** (+10 Classical ML, Evaluation & GenAI topics: Linear/Logistic Reg, SVM, Decision Trees, Random Forest, K-Means, PCA, Precision/Recall, Cross-Validation, Hallucination) -> 45 total topics, 3,189 indexed chunks
 
 ## P2 — Architecture, Cost & UX Polish
 - [ ] Lazy-initialize `OpenAI()` client, decouple `rag_pipeline.py` from `collect_data.py`, and use `Path(__file__)`

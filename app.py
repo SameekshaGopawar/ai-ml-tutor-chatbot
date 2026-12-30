@@ -54,6 +54,13 @@ TOPIC_CATEGORIES = {
         "Semi-supervised learning", "Overfitting", "Regularization (mathematics)",
         "Bias-variance tradeoff", "Feature engineering", "Hyperparameter (machine learning)",
         "Ensemble learning", "Transfer learning", "Data augmentation",
+        "Linear regression", "Logistic regression", "Decision tree learning",
+        "Random forest", "Support vector machine", "k-means clustering",
+        "Principal component analysis",
+    ],
+    "Model Evaluation & Validation": [
+        "Precision and recall", "Cross-validation (statistics)",
+        "Bias-variance tradeoff", "Overfitting",
     ],
     "Deep Learning & Neural Networks": [
         "Deep learning", "Artificial neural network", "Backpropagation",
@@ -65,7 +72,7 @@ TOPIC_CATEGORIES = {
         "Natural language processing", "Large language model",
         "Generative pre-trained transformer", "Word embedding",
         "Attention (machine learning)", "Transformer (deep learning architecture)",
-        "Fine-tuning (deep learning)",
+        "Fine-tuning (deep learning)", "Hallucination (artificial intelligence)",
     ],
     "RAG & AI Engineering Tools": [
         "Retrieval-augmented generation", "Prompt engineering", "Vector database", "LangChain",

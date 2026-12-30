@@ -466,6 +466,56 @@ TOPIC_RELATIONSHIPS = {
         "prerequisites": ["Machine learning"],
         "next": ["Reinforcement learning"],
     },
+    "Linear regression": {
+        "related": ["Logistic regression", "Gradient descent", "Regularization (mathematics)"],
+        "prerequisites": ["Supervised learning"],
+        "next": ["Logistic regression", "Gradient descent", "Overfitting"],
+    },
+    "Logistic regression": {
+        "related": ["Linear regression", "Precision and recall", "Cross-validation (statistics)"],
+        "prerequisites": ["Supervised learning", "Linear regression"],
+        "next": ["Decision tree learning", "Support vector machine", "Precision and recall"],
+    },
+    "Decision tree learning": {
+        "related": ["Random forest", "Ensemble learning", "Overfitting"],
+        "prerequisites": ["Supervised learning"],
+        "next": ["Random forest", "Ensemble learning", "Cross-validation (statistics)"],
+    },
+    "Random forest": {
+        "related": ["Decision tree learning", "Ensemble learning", "Overfitting"],
+        "prerequisites": ["Decision tree learning", "Ensemble learning"],
+        "next": ["Gradient descent", "Deep learning", "Hyperparameter (machine learning)"],
+    },
+    "Support vector machine": {
+        "related": ["Logistic regression", "Feature engineering", "Regularization (mathematics)"],
+        "prerequisites": ["Supervised learning"],
+        "next": ["Artificial neural network", "Deep learning"],
+    },
+    "k-means clustering": {
+        "related": ["Unsupervised learning", "Principal component analysis", "Autoencoder"],
+        "prerequisites": ["Unsupervised learning"],
+        "next": ["Principal component analysis", "Feature engineering"],
+    },
+    "Principal component analysis": {
+        "related": ["k-means clustering", "Feature engineering", "Autoencoder"],
+        "prerequisites": ["Unsupervised learning", "Feature engineering"],
+        "next": ["Autoencoder", "Deep learning"],
+    },
+    "Precision and recall": {
+        "related": ["Cross-validation (statistics)", "Bias-variance tradeoff", "Supervised learning"],
+        "prerequisites": ["Supervised learning"],
+        "next": ["Cross-validation (statistics)", "Hyperparameter (machine learning)"],
+    },
+    "Cross-validation (statistics)": {
+        "related": ["Precision and recall", "Overfitting", "Hyperparameter (machine learning)"],
+        "prerequisites": ["Supervised learning", "Bias-variance tradeoff"],
+        "next": ["Hyperparameter (machine learning)", "Ensemble learning"],
+    },
+    "Hallucination (artificial intelligence)": {
+        "related": ["Large language model", "Retrieval-augmented generation", "Prompt engineering"],
+        "prerequisites": ["Large language model", "Generative pre-trained transformer"],
+        "next": ["Retrieval-augmented generation", "Prompt engineering", "Explainable artificial intelligence"],
+    },
 }
 
 

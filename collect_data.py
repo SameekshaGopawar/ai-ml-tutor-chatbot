@@ -51,6 +51,20 @@ TOPICS = [
     "Semi-supervised learning",
     "Explainable artificial intelligence",
     "LangChain",
+    # Classical ML & Foundational Models
+    "Linear regression",
+    "Logistic regression",
+    "Decision tree learning",
+    "Random forest",
+    "Support vector machine",
+    # Unsupervised & Dimensionality Reduction
+    "k-means clustering",
+    "Principal component analysis",
+    # Model Evaluation & Validation
+    "Precision and recall",
+    "Cross-validation (statistics)",
+    # GenAI Safety & Evaluation
+    "Hallucination (artificial intelligence)",
 ]
 
 WIKIPEDIA_API_URL = "https://en.wikipedia.org/w/api.php"
